@@ -68,7 +68,9 @@ number     := decimal literal between 0 and 1 (for example 0.85, .5 is not requi
 ## Padding and intervals
 
 `--before` and `--after` accept `500ms`, `5s`, `2m` or a bare millisecond
-integer; the default is `0`. For each matching timestamp, TakeFork expands to
+integer. The default is `0` (no padding); the PRD example passes
+`--before 5s --after 3s` explicitly when context is wanted. For each matching
+timestamp, TakeFork expands to
 `[pts_ms - before, pts_ms + after)`, clamped to the project's included spans.
 Excluded/trimmed spans are never re-included. Intersecting or adjacent expanded
 ranges are merged. The matches array always lists the original true timestamps;
