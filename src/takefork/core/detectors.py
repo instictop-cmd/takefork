@@ -279,8 +279,11 @@ def parse_custom_detectors(raw_text: str) -> list[DetectorDef]:
             )
         except ValidationError as exc:
             first = exc.errors()[0]
+            location = ".".join(str(part) for part in first.get("loc", ()) if part != "__root__")
+            field_label = f" field '{location}'" if location else ""
             raise DetectorConfigError(
-                f"detector '{detector_id}' is invalid: {first.get('msg', 'validation failed')}"
+                f"detector '{detector_id}'{field_label} is invalid: "
+                f"{first.get('msg', 'validation failed')}"
             ) from exc
         detectors.append(detector)
     return detectors
