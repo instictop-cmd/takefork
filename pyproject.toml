@@ -1,0 +1,86 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "takefork"
+version = "0.1.0"
+description = "Turn one screen recording into a clean demo and a clip of what went wrong."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Tolti Labs" }]
+keywords = ["screen-recording", "demo", "debugging", "video", "cli"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+  "fastapi>=0.115,<1",
+  "httpx>=0.27,<1",
+  "numpy>=2.0,<3",
+  "opencv-python-headless>=4.10,<5",
+  "platformdirs>=4.3,<5",
+  "pydantic>=2.9,<3",
+  "python-multipart>=0.0.12,<1",
+  "PyYAML>=6.0,<7",
+  "rich>=13.9,<15",
+  "typer>=0.12,<1",
+  "uvicorn>=0.32,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "mypy>=1.13,<2",
+  "pytest>=8.3,<10",
+  "pytest-asyncio>=0.24,<2",
+  "pytest-cov>=5.0,<8",
+  "pytest-timeout>=2.3,<3",
+  "ruff>=0.8,<1",
+]
+live = [
+  "psutil>=6.0,<8",
+]
+
+[project.scripts]
+takefork = "takefork.cli.main:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/takefork"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "live: opt-in live provider evaluation (requires GEMINI_API_KEY)",
+  "integration: integration tests that use FFmpeg/FFprobe",
+  "ui: browser-facing API/UI contract tests",
+  "slow: tests that may take more than a few seconds",
+]
+filterwarnings = ["error::DeprecationWarning:takefork.*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+check_untyped_defs = true
+packages = ["takefork"]
+
+[tool.coverage.run]
+source = ["takefork"]
+branch = true

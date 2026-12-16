@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+build/
+
+# Node
+node_modules/
+apps/review/dist/
+apps/site/dist/
+apps/review/.vite/
+apps/site/.vite/
+*.tsbuildinfo
+
+# Local runtime data and secrets
+.env
+.env.*
+!.env.example
+.takefork/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.key
+*.pem
+.DS_Store
+
+# Temporary captures and render scratch
+tmp/
+*.tmp
+*.part
+playwright-report/
+test-results/
+e2e/screenshots/
+!docs/screenshots/
