@@ -648,10 +648,13 @@ def test_no_demo_or_evidence_exports_in_fixture_inputs(manifest: dict[str, Any])
     assert not (SAMPLE / "demo.mp4").exists()
     assert not (SAMPLE / "evidence").exists()
     assert not (SAMPLE / ".git").exists()
+    # `output/` holds generated reference exports produced by the real CLI
+    # (`scripts/build_sample_exports.py`); it is not a fixture input. Keep
+    # fixture inputs at the sample root free of exports.
     files = sorted(
         str(path.relative_to(SAMPLE)).replace("\\", "/")
         for path in SAMPLE.rglob("*")
-        if path.is_file()
+        if path.is_file() and path.relative_to(SAMPLE).parts[0] != "output"
     )
     assert set(files) == ALLOWED_SAMPLE_FILES, (
         f"unexpected fixture files: {set(files) ^ ALLOWED_SAMPLE_FILES}"

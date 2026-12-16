@@ -20,7 +20,7 @@ primary    := "(" expr ")" | comparison
 comparison := identifier operator number
 operator   := ">=" | "<=" | "==" | "!=" | ">" | "<"
 identifier := [a-z][a-z0-9_]{0,47}
-number     := decimal literal between 0 and 1 (for example 0.85, .5 is not required, 0 and 1 allowed)
+number     := decimal literal between 0 and 1 (for example 0.85 or .5; 0 and 1 allowed)
 ```
 
 - `AND` binds tighter than `OR`; parentheses override precedence. Keywords and
@@ -36,7 +36,8 @@ number     := decimal literal between 0 and 1 (for example 0.85, .5 is not requi
   extra operators and trailing tokens are rejected.
 - Numbers are inclusive probabilities in `[0, 1]`. `NaN`, `inf`, negative
   numbers, exponents and out-of-range values are rejected. `==`/`!=` compare
-  exact stored probabilities (including `0` and `1`).
+  stored probabilities with a 1e-9 floating-point tolerance (including `0`
+  and `1`).
 - A detector that exists but has no stored observations in the selected run is
   unscored. The CLI returns a helpful error (exit `2`) rather than making a
   hidden API call or pretending every score is zero.
@@ -90,19 +91,20 @@ to stderr) matching `QueryResponse`:
   "before_ms": 0,
   "after_ms": 0,
   "matches": [
-    {
-      "pts_ms": 10000,
-      "run_id": "sample-fixture",
-      "scores": {"error": 0.98}
-    }
+    {"pts_ms": 10000, "run_id": "sample-fixture", "scores": {"error": 0.98}},
+    {"pts_ms": 11000, "run_id": "sample-fixture", "scores": {"error": 0.97}},
+    {"pts_ms": 12000, "run_id": "sample-fixture", "scores": {"error": 0.96}},
+    {"pts_ms": 13000, "run_id": "sample-fixture", "scores": {"error": 0.96}}
   ],
   "intervals": []
 }
 ```
 
-The exact canonical sample matches are listed in
-[Evaluation](evaluation.md); run the command above to inspect them locally.
-`--format table` (default) prints a compact human summary. Zero matches is a
+This is the real output of the canonical offline fixture (hand-labeled scores;
+no provider call). With the default zero padding, matches have no expanded
+intervals; add `--before`/`--after` (for example `--before 5s --after 3s`) to get
+merged context intervals clamped to included spans. `--format table` (default)
+prints a compact human summary. Zero matches is a
 successful query: exit `0`, with empty `matches` and `intervals`.
 
 ## Errors and exit codes
