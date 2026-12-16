@@ -21,7 +21,7 @@ Nothing here is a live model accuracy result.
 | Providers | `tests/providers` | 165 passed (mock transports only) |
 | CLI | `tests/cli` | 254 passed |
 | API + integration | `tests/api tests/integration` | 50 passed |
-| Fixture / shared contracts | `tests/fixture tests/test_*.py` | 9 + 24 passed |
+| Fixture / shared contracts | `tests/fixture tests/test_*.py` | 9 fixture + 21 shared + 3 live-pairing = 33 passed |
 | Review UI unit | `npm run test` in `apps/review` | 32 passed (5 files) |
 | Review UI typecheck/build | `npm run typecheck && npm run build` | clean; JS 134.08 KiB gzip, CSS 14.62 KiB gzip |
 | Review UI browser E2E | `node scripts/verify_review_ui.cjs` | **PASS** desktop 1440 + mobile 390 |
@@ -29,6 +29,8 @@ Nothing here is a live model accuracy result.
 | Landing lab measurement | `npm run measure` | see [benchmarks.md](benchmarks.md), [landing.md](landing.md) |
 | Offline canonical smoke | `python scripts/smoke_offline.py` | **PASS** |
 | Secret/attribution audit | `python scripts/audit_repo.py` | clean |
+| CI (GitHub Actions) | run `49770277290` on commit `4afa225` | **success** — Python checks/tests + review UI and landing builds |
+| Clean-checkout offline run | clone private repo to fresh dir; `uv sync --offline --frozen`; dead proxies; smoke + UI browser E2E | **PASS** with bundled `src/takefork/web` and `sample_data`, no Node needed |
 
 ## T01–T12 matrix
 

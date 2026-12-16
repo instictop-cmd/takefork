@@ -35,10 +35,10 @@ progress screen.
 | `compare-mobile.png` | Stacked synchronized comparison with both outcomes readable |
 | `export-modal.png` | Export dialog with exact ranges, personal-data warning, evidence preview/confirmation |
 
-Actual working demo: `docs/launch/takefork-demo.mp4` (screen recording of the
-real review UI using the offline sample; no secrets, no live provider claims).
-If a recording could not be captured, the handoff says so explicitly rather
-than substituting a mock.
+Demo clip status: `docs/launch/takefork-demo.mp4` was **not captured** in this build.
+The runnable product, desktop/mobile screenshots in `docs/screenshots/`, the
+browser verification script and the storyboard above are supplied instead; a
+screen recording can be captured from the real UI later without any mock.
 
 ## Demo video storyboard (45–60 s)
 
