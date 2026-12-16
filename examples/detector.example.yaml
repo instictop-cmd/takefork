@@ -1,0 +1,8 @@
+version: 1
+detectors:
+  confirmation_visible:
+    question: "Is a confirmation of joining visible in the designated frame?"
+    threshold: 0.85
+  near_duplicate_form_visible:
+    question: "Is the same waitlist form visible again after a reset in the designated frame?"
+    threshold: 0.85

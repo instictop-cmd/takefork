@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Privacy and data handling
+    url: https://github.com/instictop-cmd/takefork/blob/main/docs/privacy.md
+    about: Read what stays local, what can go to Google after approval, and how deletion works before sharing details.
+  - name: Setup and known limitations
+    url: https://github.com/instictop-cmd/takefork/blob/main/docs/limitations.md
+    about: Check tested platforms, sample limits and live-accuracy status before filing.
+  - name: Security vulnerability
+    url: https://github.com/instictop-cmd/takefork/security/advisories/new
+    about: Report security problems privately. Never attach keys or private footage.

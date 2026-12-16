@@ -349,3 +349,82 @@ takefork verify-live RECORDING [--task ... --success ... --max-requests N]
 - Every package should include deterministic tests for its owned behavior.
 - The final lead integration owns full e2e, screenshots, README, CI, benchmark
   and release audit.
+
+## Service facade (E) consumed by API and CLI
+
+`src/takefork/service.py` owns orchestration and is the only place that combines
+store, media, core, and providers. API route handlers and CLI commands stay
+thin. CLI calls these methods directly (no HTTP, no duplicated job/budget
+logic). Signatures are synchronous; the API runs jobs in a background thread.
+
+```python
+class TakeForkService:
+    def __init__(self, *, data_dir: Path | None = None,
+                 sample_dir: Path | None = None,
+                 review_web_dir: Path | None = None) -> None: ...
+
+    # key/session (memory override; process env fallback; never returned raw)
+    def key_status(self) -> KeyStatus: ...
+    def set_memory_key(self, api_key: str) -> KeyStatus: ...
+    def clear_memory_key(self) -> KeyStatus: ...
+
+    # sample/projects
+    def sample_info(self) -> dict: ...
+    def load_sample(self, project_id: str = "sample") -> ReviewState: ...
+    def list_projects(self) -> ProjectList: ...
+    def get_project(self, project_id: str) -> ProjectSummary: ...
+    def register_upload(self, filename: str, fileobj: BinaryIO, title: str | None = None) -> ProjectCreated: ...
+    def register_local_source(self, path: str | Path, *, project_id: str | None = None,
+                              title: str | None = None) -> ProjectCreated: ...
+    def get_project_summary(self, project_id: str) -> ProjectSummary: ...  # alias if needed
+
+    # plan/job (live only; refusal paths raise typed ServiceError with .code)
+    def build_plan(self, project_id: str, request: PlanRequest) -> PlanResponse: ...
+    def approve_and_start_job(self, project_id: str, plan_hash: str) -> JobCreateResponse: ...
+    def get_job(self, job_id: str) -> JobRecord: ...          # service-defined typed model
+    def job_events_after(self, job_id: str, after_seq: int = 0) -> list[JobEvent]: ...
+    def wait_for_job(self, job_id: str, on_event: Callable[[JobEvent], None] | None = None,
+                     stop_event: threading.Event | None = None) -> JobRecord: ...  # CLI helper
+    def control_job(self, job_id: str, action: Literal["pause", "resume", "cancel"]) -> JobControlResponse: ...
+
+    # review/query
+    def get_review(self, project_id: str) -> ReviewState: ...
+    def patch_review(self, project_id: str, request: ReviewPatchRequest) -> ReviewState: ...
+    def get_observations(self, project_id: str, run_id: str | None = None) -> ObservationList: ...
+    def query(self, project_id: str, where: str, *, before_ms: int = 0, after_ms: int = 0,
+              run_id: str | None = None) -> QueryResponse: ...
+
+    # exports/media helpers
+    def create_export(self, project_id: str, request: ExportRequest) -> ExportSummary: ...
+    def get_export_file(self, export_id: str, index: int) -> tuple[Path, ExportFile]: ...
+    def source_media_path(self, project_id: str) -> Path: ...       # browser-playback proxy or safe original
+    def get_frame_jpeg(self, project_id: str, pts_ms: int, width: int | None = None) -> bytes: ...
+    def get_thumbnail_jpeg(self, project_id: str) -> bytes: ...
+    def get_attempt_thumbnail_jpeg(self, project_id: str, attempt_id: str, width: int | None = None) -> bytes: ...
+    def delete_project(self, project_id: str, *, confirm: bool) -> bool: ...
+```
+
+`ServiceError(code, message, status=400, details=None)` maps to `ErrorResponse`
+in the API and exit codes in the CLI. Plan objects are keyed per project; a new
+plan invalidates older plan hashes. `JobRecord` has `id, project_id, plan_hash,
+status, stage, seq, usage, error, events_count` (or clear equivalents).
+`job_events_after` supports SSE replay and polling; SSE itself may block/wait
+on a condition variable in the route using service methods. CLI `sample` calls
+`load_sample`; `analyse` calls `register_local_source`, `build_plan`,
+`approve_and_start_job`, `wait_for_job`, `get_review`; `query` calls
+`service.query`; `export` calls `get_review` plus media builders directly (so it
+can write to a user-selected `--out` directory with collision checks).
+
+## Sample fixture metadata
+
+In addition to `manifest.json` and `fixture_observations.json`, Agent A writes
+`examples/sample/sample_meta.json` (hand-labeled fixture metadata, origin
+`sample_hand_labeled`): `project_title`, `task`, `success_cue`, pair metadata
+(`id: "pair-a-b"`, `left`, `right`, `offset_ms: 2000`, `caption_left:
+"Couldn't join"`, `caption_right: "You're on the list."`, `match_similarity`,
+`match_evidence`, `confirmed: true`) and per-attempt display metadata
+(`evidence_label`, `explanation`, `uncertainty`). The sample loader uses this
+file so captions/labels are fixture data, not hard-coded UI copy. `manifest.json`
+keeps its exact portable shape. Packaged `src/takefork/sample_data/` must contain
+recording.mp4, manifest.json, fixture_observations.json, sample_meta.json and
+posters/.

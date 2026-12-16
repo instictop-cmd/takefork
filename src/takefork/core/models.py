@@ -184,6 +184,7 @@ class ProjectCreated(TFModel):
     project: ProjectSummary
     probe: ProbeResult
     thumbnail_url: str
+    output_free_bytes: int | None = Field(default=None, ge=0)
 
 
 class ProjectList(TFModel):

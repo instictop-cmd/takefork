@@ -1,0 +1,83 @@
+name: "A recording fooled TakeFork"
+description: "Report a reproducible miss or incorrect result without sharing private footage or keys."
+title: "[fooled] "
+labels: ["evaluation", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve TakeFork. Please keep this report privacy-conscious:
+        **do not attach private recordings, API keys, tokens, personal data or unreleased product screenshots.**
+        Use the bundled staged sample, synthetic footage, or describe the workflow with care.
+        This is a preview; no response-time guarantee applies.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Which path produced the result?
+      options:
+        - Offline sample replay (hand-labelled fixture)
+        - Live Gemini analysis
+        - Manual review / manual take
+        - Landing page demo
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: Workflow type
+      options:
+        - Form submission
+        - File import
+        - Settings save
+        - Search
+        - Checkout / mock checkout
+        - Other
+        - Cannot say
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What outcome did you expect?
+      description: Include the task and the visible success cue you gave TakeFork.
+      placeholder: "Expected attempt B to be flagged as the clean demo, because a confirmation appeared after the second submit..."
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What did TakeFork actually show?
+      description: Attempt ranges, anchor/outcome timestamps, labels and whether automatic output was offered or review was requested.
+      placeholder: "Attempt A was recommended instead; the error toast appeared around 00:10 but was labelled unknown..."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction (no private files)
+      description: Commands, app version/commit, detector YAML, thresholds or UI steps. Use synthetic data where possible.
+      placeholder: |
+        1. git checkout <commit>
+        2. uv run takefork ...
+        3. Observed ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "macOS 15.x, Python 3.12.x, FFmpeg 7.x, Chrome 1xx; or Windows 11 + PowerShell (if you tested it)"
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy confirmation
+      options:
+        - label: "I have not included API keys, credentials, private footage, personal data or confidential screenshots in this issue."
+          required: true
+        - label: "I understand live provider outputs are visual estimates, not proof of a backend cause or HTTP status."
+          required: true
+        - label: "If I can share a redacted clip or sanitized observation JSON later, I will do so through a private channel first."
+          required: false
