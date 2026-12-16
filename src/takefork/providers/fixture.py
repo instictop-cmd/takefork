@@ -85,9 +85,7 @@ class FixtureRun:
             "duration_ms": self.duration_ms,
             "fixture_version": self.fixture_version,
             "metadata": dict(self.metadata),
-            "observations": [
-                obs.model_dump(mode="json") for obs in self.observations
-            ],
+            "observations": [obs.model_dump(mode="json") for obs in self.observations],
         }
 
 
@@ -189,9 +187,7 @@ def _parse_observation(
         if value is None:
             continue
         if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise FixtureError(
-                f"observation {obs_id!r} {field_name} must be a number or null"
-            )
+            raise FixtureError(f"observation {obs_id!r} {field_name} must be a number or null")
         if not math.isfinite(float(value)):
             raise FixtureError(f"observation {obs_id!r} {field_name} must be finite")
     cleaned = dict(entry)
@@ -233,7 +229,9 @@ def load_fixture_observations(
     except OSError:
         raise FixtureError(f"{display_name} could not be read") from None
     if stat.st_size > MAX_FIXTURE_BYTES:
-        raise FixtureError(f"{display_name} is larger than {MAX_FIXTURE_BYTES // (1024 * 1024)} MiB")
+        raise FixtureError(
+            f"{display_name} is larger than {MAX_FIXTURE_BYTES // (1024 * 1024)} MiB"
+        )
     try:
         raw_text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
@@ -259,16 +257,17 @@ def load_fixture_observations(
 
     layering = (run_dict, meta_dict, raw)
     origin_values = [
-        mapping.get("origin")
-        for mapping in layering
-        if mapping.get("origin") is not None
+        mapping.get("origin") for mapping in layering if mapping.get("origin") is not None
     ]
     if not origin_values:
         raise FixtureError(
             f"fixture is missing origin; expected {Origin.SAMPLE_HAND_LABELED.value!r}"
         )
     for origin_value in origin_values:
-        if origin_value != Origin.SAMPLE_HAND_LABELED and str(origin_value) != Origin.SAMPLE_HAND_LABELED.value:
+        if (
+            origin_value != Origin.SAMPLE_HAND_LABELED
+            and str(origin_value) != Origin.SAMPLE_HAND_LABELED.value
+        ):
             raise FixtureError(
                 f"fixture origin must be {Origin.SAMPLE_HAND_LABELED.value!r}, got {origin_value!r}"
             )

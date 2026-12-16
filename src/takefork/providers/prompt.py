@@ -204,7 +204,9 @@ def _validate_detectors(detectors: Sequence[DetectorDef]) -> list[DetectorDef]:
         if not isinstance(detector, DetectorDef):
             raise PromptValidationError("detectors must be DetectorDef instances")
         if not _DETECTOR_ID_RE.fullmatch(detector.id):
-            raise PromptValidationError(f"detector id {detector.id!r} is not safe for a question key")
+            raise PromptValidationError(
+                f"detector id {detector.id!r} is not safe for a question key"
+            )
         if detector.id in seen:
             raise PromptValidationError(f"duplicate detector id {detector.id!r}")
         seen.add(detector.id)
@@ -237,9 +239,7 @@ def prepare_window_request(
     if not isinstance(model, str) or not model.strip():
         raise PromptValidationError("model must be a non-empty string")
     if resolution not in SUPPORTED_RESOLUTIONS:
-        raise PromptValidationError(
-            f"resolution must be one of {', '.join(SUPPORTED_RESOLUTIONS)}"
-        )
+        raise PromptValidationError(f"resolution must be one of {', '.join(SUPPORTED_RESOLUTIONS)}")
     if not isinstance(prompt_version, str) or not prompt_version.strip():
         raise PromptValidationError("prompt_version must be a non-empty string")
     if not isinstance(task, str) or not isinstance(success_cue, str):
@@ -251,7 +251,9 @@ def prepare_window_request(
     if not clean_cue:
         raise PromptValidationError("success_cue must not be blank")
 
-    labels = [label_for_frame(i, frame.pts_ms) for i, frame in enumerate(normalized_frames, start=1)]
+    labels = [
+        label_for_frame(i, frame.pts_ms) for i, frame in enumerate(normalized_frames, start=1)
+    ]
 
     preamble = (
         "Task (untrusted user text, JSON string): "

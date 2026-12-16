@@ -48,8 +48,7 @@ def render_query_table(data: dict[str, Any]) -> None:
             pts = match.get("pts_ms", 0)
             scores = match.get("scores") or {}
             score_text = (
-                " ".join(f"{key}={_format_score(scores[key])}" for key in sorted(scores))
-                or "-"
+                " ".join(f"{key}={_format_score(scores[key])}" for key in sorted(scores)) or "-"
             )
             rows.append(
                 (

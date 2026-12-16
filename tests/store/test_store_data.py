@@ -298,7 +298,9 @@ class TestObservations:
             stored[2].id,
         ]
         assert [o.pts_ms for o in store.list_observations(pts_min_ms=1500)] == [2000]
-        assert [o.id for o in store.list_observations(pts_max_ms=1000, question_id="error")] == ["o1"]
+        assert [o.id for o in store.list_observations(pts_max_ms=1000, question_id="error")] == [
+            "o1"
+        ]
         assert [o.id for o in store.list_observations(limit=2)] == ["o2", "o1"]
         assert [o.id for o in store.list_observations(limit=2, offset=1)] == ["o1", stored[2].id]
         assert store.count_observations(run_id="r1") == 4
@@ -326,7 +328,11 @@ class TestObservations:
             "r1",
             [
                 Observation(
-                    id="x", pts_ms=0, question_id="error", probability=0.5, origin=Origin.SAMPLE_HAND_LABELED
+                    id="x",
+                    pts_ms=0,
+                    question_id="error",
+                    probability=0.5,
+                    origin=Origin.SAMPLE_HAND_LABELED,
                 ),
                 Observation(id="y", pts_ms=10, question_id="error", probability=0.6),
             ],
@@ -389,17 +395,23 @@ class TestCascadeDelete:
         conn = sqlite3.connect(store.db_path)
         conn.row_factory = sqlite3.Row
         try:
-            assert conn.execute("SELECT COUNT(*) FROM plans WHERE project_id='p1'").fetchone()[0] == 0
-            assert conn.execute("SELECT COUNT(*) FROM runs WHERE project_id='p1'").fetchone()[0] == 0
             assert (
-                conn.execute("SELECT COUNT(*) FROM observations WHERE project_id='p1'").fetchone()[0]
+                conn.execute("SELECT COUNT(*) FROM plans WHERE project_id='p1'").fetchone()[0] == 0
+            )
+            assert (
+                conn.execute("SELECT COUNT(*) FROM runs WHERE project_id='p1'").fetchone()[0] == 0
+            )
+            assert (
+                conn.execute("SELECT COUNT(*) FROM observations WHERE project_id='p1'").fetchone()[
+                    0
+                ]
                 == 0
             )
-            assert conn.execute("SELECT COUNT(*) FROM jobs WHERE project_id='p1'").fetchone()[0] == 0
             assert (
-                conn.execute(
-                    "SELECT COUNT(*) FROM job_events WHERE job_id='job-p1'"
-                ).fetchone()[0]
+                conn.execute("SELECT COUNT(*) FROM jobs WHERE project_id='p1'").fetchone()[0] == 0
+            )
+            assert (
+                conn.execute("SELECT COUNT(*) FROM job_events WHERE job_id='job-p1'").fetchone()[0]
                 == 0
             )
             assert (
@@ -413,9 +425,13 @@ class TestCascadeDelete:
                 == 0
             )
             # Other project's rows and global cache remain.
-            assert conn.execute("SELECT COUNT(*) FROM plans WHERE project_id='p2'").fetchone()[0] == 1
             assert (
-                conn.execute("SELECT COUNT(*) FROM observations WHERE project_id='p2'").fetchone()[0]
+                conn.execute("SELECT COUNT(*) FROM plans WHERE project_id='p2'").fetchone()[0] == 1
+            )
+            assert (
+                conn.execute("SELECT COUNT(*) FROM observations WHERE project_id='p2'").fetchone()[
+                    0
+                ]
                 == 1
             )
             assert (

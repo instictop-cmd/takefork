@@ -43,13 +43,17 @@ class ServiceLikeError(Exception):
 
 
 def make_response(matches=None, intervals=None, *, query="error >= 0.85", run_id="run-1"):
-    matches = matches if matches is not None else [
-        QueryMatch(
-            pts_ms=10000,
-            run_id="run-1",
-            scores={"error": 0.93, "waiting": 0.21, "action": 0.8},
-        )
-    ]
+    matches = (
+        matches
+        if matches is not None
+        else [
+            QueryMatch(
+                pts_ms=10000,
+                run_id="run-1",
+                scores={"error": 0.93, "waiting": 0.21, "action": 0.8},
+            )
+        ]
+    )
     intervals = intervals if intervals is not None else [TimeRange(start_ms=5000, end_ms=13000)]
     return QueryResponse(
         project_id="sample",
@@ -64,9 +68,9 @@ def make_response(matches=None, intervals=None, *, query="error >= 0.85", run_id
 
 def test_query_json_stdout_is_pure_and_defaults_applied(cli, monkeypatch):
     service = QueryFakeService(
-        make_response(matches=[
-            QueryMatch(pts_ms=10000, run_id="run-1", scores={"error": 0.93})
-        ], intervals=[])
+        make_response(
+            matches=[QueryMatch(pts_ms=10000, run_id="run-1", scores={"error": 0.93})], intervals=[]
+        )
     )
     monkeypatch.setattr(_backend, "get_service", lambda: service)
     result = cli(["query", "sample", "--where", "error >= 0.85", "--format", "json"])
@@ -119,9 +123,7 @@ def test_query_explicit_padding_expands_intervals(cli, monkeypatch):
 
 
 def test_query_custom_padding_and_run_id(cli, monkeypatch):
-    service = QueryFakeService(
-        make_response(query="waiting < 0.30", run_id="run-2")
-    )
+    service = QueryFakeService(make_response(query="waiting < 0.30", run_id="run-2"))
     monkeypatch.setattr(_backend, "get_service", lambda: service)
     result = cli(
         [

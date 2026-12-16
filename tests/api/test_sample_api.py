@@ -3,15 +3,11 @@
 from __future__ import annotations
 
 import json
-import shutil
-from pathlib import Path
 
 import pytest
-from _util import EXAMPLE_SAMPLE, parse_sse, sample_available
+from _util import EXAMPLE_SAMPLE, sample_available
 
-from takefork.core.models import ExportRequest
 from takefork.media import probe_media
-from takefork.service import ServiceError, TakeForkService
 
 pytestmark = pytest.mark.skipif(
     not sample_available(), reason="bundled canonical sample assets are not present"
@@ -151,7 +147,12 @@ def test_sample_load_preserves_manual_edits_on_reload(harness):
         "/v1/projects/sample/review",
         json={
             "revision": 0,
-            "action": {"kind": "needs_review", "attempt_id": "a", "needs_review": True, "reason": "check"},
+            "action": {
+                "kind": "needs_review",
+                "attempt_id": "a",
+                "needs_review": True,
+                "reason": "check",
+            },
         },
         headers=harness.headers,
     )
@@ -222,7 +223,15 @@ def test_review_patch_stale_invalid_undo_and_observation_integrity(harness):
     # Second edit then undo restores the prior effective state exactly.
     r2 = c.patch(
         "/v1/projects/sample/review",
-        json={"revision": 1, "action": {"kind": "needs_review", "attempt_id": "b", "needs_review": True, "reason": "blurry"}},
+        json={
+            "revision": 1,
+            "action": {
+                "kind": "needs_review",
+                "attempt_id": "b",
+                "needs_review": True,
+                "reason": "blurry",
+            },
+        },
         headers=h,
     )
     assert r2.status_code == 200 and r2.json()["revision"] == 2
@@ -319,7 +328,12 @@ def test_media_routes_source_ranges_frames_and_thumbnails(harness):
     # A wrong header is rejected when no valid cookie is present.
     bare = TestClient(harness.app, base_url=harness.base_url)
     try:
-        assert bare.get("/v1/projects/sample/thumbnail", headers={"X-TakeFork-Token": "bad"}).status_code == 401
+        assert (
+            bare.get(
+                "/v1/projects/sample/thumbnail", headers={"X-TakeFork-Token": "bad"}
+            ).status_code
+            == 401
+        )
     finally:
         bare.close()
     # Attempt thumbnail URL from the review feeds the frame route
@@ -337,8 +351,13 @@ def test_exports_validation_rendering_downloads_and_manifest(harness):
     # Stale revision is rejected before anything else.
     stale = c.post(
         "/v1/projects/sample/exports",
-        json={"revision": 5, "include_demo": True, "include_evidence": False,
-              "include_report": True, "include_manifest": True},
+        json={
+            "revision": 5,
+            "include_demo": True,
+            "include_evidence": False,
+            "include_report": True,
+            "include_manifest": True,
+        },
         headers=h,
     )
     assert stale.status_code == 409
@@ -347,17 +366,28 @@ def test_exports_validation_rendering_downloads_and_manifest(harness):
     # Evidence requires both approval flags; order: existence, then approval.
     no_approval = c.post(
         "/v1/projects/sample/exports",
-        json={"revision": 0, "include_demo": True, "include_evidence": True,
-              "include_report": True, "include_manifest": True},
+        json={
+            "revision": 0,
+            "include_demo": True,
+            "include_evidence": True,
+            "include_report": True,
+            "include_manifest": True,
+        },
         headers=h,
     )
     assert no_approval.status_code == 422
     assert no_approval.json()["error"]["code"] == "approval_required"
     only_one = c.post(
         "/v1/projects/sample/exports",
-        json={"revision": 0, "include_demo": False, "include_evidence": True,
-              "include_report": False, "include_manifest": False,
-              "evidence_confirmed": True, "preview_confirmed": False},
+        json={
+            "revision": 0,
+            "include_demo": False,
+            "include_evidence": True,
+            "include_report": False,
+            "include_manifest": False,
+            "evidence_confirmed": True,
+            "preview_confirmed": False,
+        },
         headers=h,
     )
     assert only_one.status_code == 422
@@ -366,8 +396,13 @@ def test_exports_validation_rendering_downloads_and_manifest(harness):
     # Demo-only export needs no evidence approval and writes only the demo clip.
     demo_only = c.post(
         "/v1/projects/sample/exports",
-        json={"revision": 0, "include_demo": True, "include_evidence": False,
-              "include_report": False, "include_manifest": False},
+        json={
+            "revision": 0,
+            "include_demo": True,
+            "include_evidence": False,
+            "include_report": False,
+            "include_manifest": False,
+        },
         headers=h,
     )
     assert demo_only.status_code == 201, demo_only.text
@@ -384,9 +419,15 @@ def test_exports_validation_rendering_downloads_and_manifest(harness):
     # Full export with evidence approval renders both canonical clips.
     full = c.post(
         "/v1/projects/sample/exports",
-        json={"revision": 0, "include_demo": True, "include_evidence": True,
-              "include_report": True, "include_manifest": True,
-              "evidence_confirmed": True, "preview_confirmed": True},
+        json={
+            "revision": 0,
+            "include_demo": True,
+            "include_evidence": True,
+            "include_report": True,
+            "include_manifest": True,
+            "evidence_confirmed": True,
+            "preview_confirmed": True,
+        },
         headers=h,
     )
     assert full.status_code == 201, full.text
@@ -447,10 +488,22 @@ def test_exports_validation_rendering_downloads_and_manifest(harness):
         "origin": "sample_hand_labeled",
         "duration_ms": 36000,
         "attempts": [
-            {"id": "a", "start_ms": 0, "end_ms": 14000, "anchor_ms": 8000,
-             "outcome_ms": 10000, "outcome": "error"},
-            {"id": "b", "start_ms": 18000, "end_ms": 32000, "anchor_ms": 26000,
-             "outcome_ms": 28000, "outcome": "success"},
+            {
+                "id": "a",
+                "start_ms": 0,
+                "end_ms": 14000,
+                "anchor_ms": 8000,
+                "outcome_ms": 10000,
+                "outcome": "error",
+            },
+            {
+                "id": "b",
+                "start_ms": 18000,
+                "end_ms": 32000,
+                "anchor_ms": 26000,
+                "outcome_ms": 28000,
+                "outcome": "success",
+            },
         ],
         "pair": {"left": "a", "right": "b", "offset_ms": 2000},
         "outputs": [
@@ -496,8 +549,13 @@ def test_export_missing_outputs_no_demo_no_evidence_and_no_clip_exports(harness)
     assert r.json()["revision"] == 1
     no_demo = c.post(
         "/v1/projects/sample/exports",
-        json={"revision": 1, "include_demo": True, "include_evidence": False,
-              "include_report": False, "include_manifest": False},
+        json={
+            "revision": 1,
+            "include_demo": True,
+            "include_evidence": False,
+            "include_report": False,
+            "include_manifest": False,
+        },
         headers=h,
     )
     assert no_demo.status_code == 422
@@ -512,9 +570,15 @@ def test_export_missing_outputs_no_demo_no_evidence_and_no_clip_exports(harness)
     assert r2.status_code == 200 and r2.json()["evidence"] == []
     no_ev = c.post(
         "/v1/projects/sample/exports",
-        json={"revision": 2, "include_demo": False, "include_evidence": True,
-              "include_report": False, "include_manifest": False,
-              "evidence_confirmed": True, "preview_confirmed": True},
+        json={
+            "revision": 2,
+            "include_demo": False,
+            "include_evidence": True,
+            "include_report": False,
+            "include_manifest": False,
+            "evidence_confirmed": True,
+            "preview_confirmed": True,
+        },
         headers=h,
     )
     assert no_ev.status_code == 422
@@ -522,8 +586,13 @@ def test_export_missing_outputs_no_demo_no_evidence_and_no_clip_exports(harness)
     # Report-only export is allowed; manifest honestly lists no output clips.
     report_only = c.post(
         "/v1/projects/sample/exports",
-        json={"revision": 2, "include_demo": False, "include_evidence": False,
-              "include_report": True, "include_manifest": True},
+        json={
+            "revision": 2,
+            "include_demo": False,
+            "include_evidence": False,
+            "include_report": True,
+            "include_manifest": True,
+        },
         headers=h,
     )
     assert report_only.status_code == 201, report_only.text
@@ -533,14 +602,19 @@ def test_export_missing_outputs_no_demo_no_evidence_and_no_clip_exports(harness)
         (harness.service.exports_root / summary["id"] / "manifest.json").read_text()
     )
     assert manifest["outputs"] == []
-    assert "Cause unknown." in (
-        harness.service.exports_root / summary["id"] / "report.md"
-    ).read_text()
+    assert (
+        "Cause unknown." in (harness.service.exports_root / summary["id"] / "report.md").read_text()
+    )
     # Empty output selection is invalid.
     none_req = c.post(
         "/v1/projects/sample/exports",
-        json={"revision": 2, "include_demo": False, "include_evidence": False,
-              "include_report": False, "include_manifest": False},
+        json={
+            "revision": 2,
+            "include_demo": False,
+            "include_evidence": False,
+            "include_report": False,
+            "include_manifest": False,
+        },
         headers=h,
     )
     assert none_req.status_code == 422
@@ -553,8 +627,13 @@ def test_delete_project_requires_confirm_and_cleans_managed_files(harness):
     load_sample_api(harness)
     export = c.post(
         "/v1/projects/sample/exports",
-        json={"revision": 0, "include_demo": True, "include_evidence": False,
-              "include_report": False, "include_manifest": False},
+        json={
+            "revision": 0,
+            "include_demo": True,
+            "include_evidence": False,
+            "include_report": False,
+            "include_manifest": False,
+        },
         headers=h,
     ).json()
     export_dir = harness.service.exports_root / export["id"]

@@ -14,7 +14,9 @@ from takefork.providers.refinement import (
 )
 
 
-def _obs(pts_ms, question_id="error", probability=0.9, *, origin=Origin.LIVE_GEMINI, confidence=0.8):
+def _obs(
+    pts_ms, question_id="error", probability=0.9, *, origin=Origin.LIVE_GEMINI, confidence=0.8
+):
     return Observation(
         id=f"{question_id}-{pts_ms}",
         pts_ms=pts_ms,
@@ -47,7 +49,12 @@ def test_generate_refinement_pts_clamps_spans_existing_and_negative():
     assert pts2 == [9000, 10750]
 
     assert generate_refinement_pts([10000], existing_pts_ms=[9000, 10000, 11000]) == [
-        9250, 9500, 9750, 10250, 10500, 10750
+        9250,
+        9500,
+        9750,
+        10250,
+        10500,
+        10750,
     ]
     # Negative timestamps are dropped, never negative.
     assert all(p >= 0 for p in generate_refinement_pts([100], radius_ms=1000))
@@ -192,7 +199,9 @@ def test_merge_refinement_observations_dedupes_and_prefers_new():
 
     # Unknown existing value is replaced even when prefer_new=False.
     unknown = [_obs(10000, probability=None)]
-    filled = merge_refinement_observations(unknown, [_obs(10000, probability=0.87)], prefer_new=False)
+    filled = merge_refinement_observations(
+        unknown, [_obs(10000, probability=0.87)], prefer_new=False
+    )
     assert filled[0].probability == 0.87
 
 
@@ -266,9 +275,7 @@ def test_uncertainty_interval_diff_to_match_onset_and_thresholds():
         is None
     )
     # Different question ids are ignored.
-    assert (
-        find_uncertainty_interval(observations, question_id="success", anchor_ms=10000) is None
-    )
+    assert find_uncertainty_interval(observations, question_id="success", anchor_ms=10000) is None
     # expected_yes=False flips matching/differing semantics.
     flipped_series = [_obs(9500, probability=0.05), _obs(10000, probability=0.95)]
     flipped = find_uncertainty_interval(
@@ -306,9 +313,7 @@ def test_uncertainty_interval_handles_conflicts_and_review_flag():
         _obs(9500, probability=0.04),
         _obs(10000, probability=0.03),
     ]
-    spanning = find_uncertainty_interval(
-        spanning_conflict, question_id="error", anchor_ms=9600
-    )
+    spanning = find_uncertainty_interval(spanning_conflict, question_id="error", anchor_ms=9600)
     assert spanning is not None
     assert (spanning.last_match_pts, spanning.first_differing_pts) == (9000, 10000)
     assert spanning.conflicting_pts == (9500,)
@@ -320,10 +325,7 @@ def test_uncertainty_interval_handles_conflicts_and_review_flag():
         _obs(9500, probability=0.96),
         _obs(9500, probability=0.04),
     ]
-    assert (
-        find_uncertainty_interval(only_conflict, question_id="error", anchor_ms=9600)
-        is None
-    )
+    assert find_uncertainty_interval(only_conflict, question_id="error", anchor_ms=9600) is None
 
 
 def test_uncertainty_interval_validation_and_empty():

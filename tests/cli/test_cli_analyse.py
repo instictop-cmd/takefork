@@ -29,7 +29,13 @@ def recording(tmp_path):
     return path
 
 
-def analyse_args(recording, *extra, project="trial", task="Join the waitlist", success="A confirmation says I joined"):
+def analyse_args(
+    recording,
+    *extra,
+    project="trial",
+    task="Join the waitlist",
+    success="A confirmation says I joined",
+):
     return [
         "analyse",
         str(recording),
@@ -130,14 +136,10 @@ def test_interactive_plan_consent_and_complete_summary(cli, monkeypatch, recordi
     assert "[done] done" in err
 
 
-def test_json_mode_stdout_is_pure_and_progress_stays_on_stderr(
-    cli, monkeypatch, recording
-):
+def test_json_mode_stdout_is_pure_and_progress_stays_on_stderr(cli, monkeypatch, recording):
     monkeypatch.setenv("GEMINI_API_KEY", "planted-analyse-secret-999")
     service = use_service(monkeypatch, FakeLiveService())
-    result = cli(
-        analyse_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(analyse_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_OK
     data = json.loads(result.stdout)
     assert result.stdout.strip().startswith("{")
@@ -171,9 +173,7 @@ def test_json_mode_stdout_is_pure_and_progress_stays_on_stderr(
     assert data["unscanned_spans"] == []
 
 
-def test_partial_status_prints_summary_json_and_exits_four(
-    cli, monkeypatch, recording
-):
+def test_partial_status_prints_summary_json_and_exits_four(cli, monkeypatch, recording):
     review = make_live_review(
         "trial", status="partial", unscanned=[TimeRange(start_ms=14000, end_ms=18000)]
     )
@@ -185,9 +185,7 @@ def test_partial_status_prints_summary_json_and_exits_four(
             review=review,
         ),
     )
-    result = cli(
-        analyse_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(analyse_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_PARTIAL
     data = json.loads(result.stdout)
     assert data["status"] == "partial"
@@ -198,9 +196,7 @@ def test_partial_status_prints_summary_json_and_exits_four(
     assert "Traceback" not in result.stderr
 
 
-def test_job_done_but_review_analysis_partial_exits_four(
-    cli, monkeypatch, recording
-):
+def test_job_done_but_review_analysis_partial_exits_four(cli, monkeypatch, recording):
     review = make_live_review(
         "trial", status="partial", unscanned=[TimeRange(start_ms=14000, end_ms=18000)]
     )
@@ -227,9 +223,7 @@ def test_failed_job_exit_three_and_json_summary(cli, monkeypatch, recording):
             events=make_events(final_status="failed"),
         ),
     )
-    result = cli(
-        analyse_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(analyse_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_UNAVAILABLE
     data = json.loads(result.stdout)
     assert data["status"] == "failed"
@@ -243,14 +237,10 @@ def test_wait_service_error_unauthorized_exits_three(cli, monkeypatch, recording
     use_service(
         monkeypatch,
         FakeLiveService(
-            wait_exc=ServiceLikeError(
-                "unauthorized", "Gemini rejected the API key (401).", 401
-            )
+            wait_exc=ServiceLikeError("unauthorized", "Gemini rejected the API key (401).", 401)
         ),
     )
-    result = cli(
-        analyse_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(analyse_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_UNAVAILABLE
     assert result.stdout == ""
     assert "Gemini rejected the API key" in result.stderr
@@ -260,21 +250,15 @@ def test_wait_service_error_unauthorized_exits_three(cli, monkeypatch, recording
 def test_approve_plan_mismatch_exits_two(cli, monkeypatch, recording):
     use_service(
         monkeypatch,
-        FakeLiveService(
-            start_exc=ServiceLikeError("plan_mismatch", "Plan is stale.", 409)
-        ),
+        FakeLiveService(start_exc=ServiceLikeError("plan_mismatch", "Plan is stale.", 409)),
     )
-    result = cli(
-        analyse_args(recording, "--allow-send", "--max-requests", "5")
-    )
+    result = cli(analyse_args(recording, "--allow-send", "--max-requests", "5"))
     assert result.exit_code == EXIT_INVALID
     assert "Plan is stale" in result.stderr
     assert "Traceback" not in result.stderr
 
 
-def test_user_cancel_interrupts_wait_cancels_job_and_exits_four(
-    cli, monkeypatch, recording
-):
+def test_user_cancel_interrupts_wait_cancels_job_and_exits_four(cli, monkeypatch, recording):
     record = make_job_record(status="running", stage="scoring")
     service = use_service(
         monkeypatch,
@@ -284,9 +268,7 @@ def test_user_cancel_interrupts_wait_cancels_job_and_exits_four(
             wait_exc=KeyboardInterrupt(),
         ),
     )
-    result = cli(
-        analyse_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(analyse_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_PARTIAL
     assert service.control_calls == [("job-1", "cancel")]
     assert service.get_job_calls == ["job-1"]
@@ -296,9 +278,7 @@ def test_user_cancel_interrupts_wait_cancels_job_and_exits_four(
     assert "Traceback" not in result.stderr
 
 
-def test_allow_send_without_max_requests_is_invalid_before_service(
-    cli, monkeypatch, recording
-):
+def test_allow_send_without_max_requests_is_invalid_before_service(cli, monkeypatch, recording):
     def fail():
         raise AssertionError("service must not be constructed")
 
@@ -348,26 +328,18 @@ def test_interactive_decline_or_eof_sends_nothing(cli, monkeypatch, recording, a
     assert "Type 'send'" in result.stderr
 
 
-def test_interactive_explicit_max_requests_is_respected(
-    cli, monkeypatch, recording
-):
+def test_interactive_explicit_max_requests_is_respected(cli, monkeypatch, recording):
     service = use_service(monkeypatch, FakeLiveService())
     set_tty(monkeypatch, True)
-    result = cli(
-        analyse_args(recording, "--max-requests", "12"), input="send\n"
-    )
+    result = cli(analyse_args(recording, "--max-requests", "12"), input="send\n")
     assert result.exit_code == EXIT_OK
     assert service.plan_requests[0].max_requests == 12
     assert "hard cap 12" in result.stderr
 
 
-def test_missing_key_exits_three_before_registering_or_sending(
-    cli, monkeypatch, recording
-):
+def test_missing_key_exits_three_before_registering_or_sending(cli, monkeypatch, recording):
     service = use_service(monkeypatch, FakeLiveService(key_available=False))
-    result = cli(
-        analyse_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(analyse_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_UNAVAILABLE
     assert result.stdout == ""
     assert "GEMINI_API_KEY" in result.stderr
@@ -380,9 +352,7 @@ def test_missing_key_service_error_maps_to_exit_three(cli, monkeypatch, recordin
     service = use_service(
         monkeypatch,
         FakeLiveService(
-            key_exc=ServiceLikeError(
-                "missing_key", "No Gemini API key is available.", 400
-            )
+            key_exc=ServiceLikeError("missing_key", "No Gemini API key is available.", 400)
         ),
     )
     set_tty(monkeypatch, True)
@@ -394,12 +364,8 @@ def test_missing_key_service_error_maps_to_exit_three(cli, monkeypatch, recordin
     assert service.approve_calls == []
 
 
-def test_plan_key_unavailable_exits_three_before_prompt_or_start(
-    cli, monkeypatch, recording
-):
-    service = use_service(
-        monkeypatch, FakeLiveService(plan_key_available=False)
-    )
+def test_plan_key_unavailable_exits_three_before_prompt_or_start(cli, monkeypatch, recording):
+    service = use_service(monkeypatch, FakeLiveService(plan_key_available=False))
     set_tty(monkeypatch, True)
     result = cli(analyse_args(recording), input="send\n")
     assert result.exit_code == EXIT_UNAVAILABLE
@@ -426,9 +392,7 @@ def test_missing_recording_exits_two_before_service(cli, monkeypatch, tmp_path):
     assert "not a regular file" in result.stderr
 
 
-def test_blank_task_success_invalid_project_and_bad_max_requests(
-    cli, monkeypatch, recording
-):
+def test_blank_task_success_invalid_project_and_bad_max_requests(cli, monkeypatch, recording):
     def fail():
         raise AssertionError("service must not be constructed")
 
@@ -444,14 +408,10 @@ def test_blank_task_success_invalid_project_and_bad_max_requests(
     assert result.exit_code == EXIT_INVALID
     assert "Invalid project id" in result.stderr
     for bad in ("0", "201", "-1"):
-        result = cli(
-            analyse_args(recording, "--allow-send", "--max-requests", bad)
-        )
+        result = cli(analyse_args(recording, "--allow-send", "--max-requests", bad))
         assert result.exit_code == EXIT_INVALID
         assert "--max-requests" in result.stderr
-    result = cli(
-        analyse_args(recording, "--allow-send", "--max-requests", "abc")
-    )
+    result = cli(analyse_args(recording, "--allow-send", "--max-requests", "abc"))
     assert result.exit_code == EXIT_INVALID
     result = cli(analyse_args(recording, *common, task="x" * 501))
     assert result.exit_code == EXIT_INVALID
@@ -464,9 +424,7 @@ def test_blank_task_success_invalid_project_and_bad_max_requests(
     "bad_range",
     ["10s-5s", "nope", "0-1x", "10s-10s", "0-10s-20s", "0:99-1:00", ""],
 )
-def test_invalid_include_ranges_exit_two_before_service(
-    cli, monkeypatch, recording, bad_range
-):
+def test_invalid_include_ranges_exit_two_before_service(cli, monkeypatch, recording, bad_range):
     def fail():
         raise AssertionError("service must not be constructed")
 
@@ -650,9 +608,7 @@ def test_service_errors_are_mapped_type_agnostically(cli, monkeypatch, recording
     use_service(
         monkeypatch,
         FakeLiveService(
-            register_exc=ServiceLikeError(
-                code=None, message="Project already exists.", status=409
-            )
+            register_exc=ServiceLikeError(code=None, message="Project already exists.", status=409)
         ),
     )
     result = cli(analyse_args(recording, "--allow-send", "--max-requests", "5"))
@@ -676,9 +632,7 @@ def test_service_errors_are_mapped_type_agnostically(cli, monkeypatch, recording
     # 5xx availability error while registering.
     use_service(
         monkeypatch,
-        FakeLiveService(
-            register_exc=ServiceLikeError(code=None, message="Disk busy", status=503)
-        ),
+        FakeLiveService(register_exc=ServiceLikeError(code=None, message="Disk busy", status=503)),
     )
     result = cli(analyse_args(recording, "--allow-send", "--max-requests", "5"))
     assert result.exit_code == EXIT_UNAVAILABLE
@@ -711,9 +665,7 @@ def test_error_messages_redact_planted_api_key(cli, monkeypatch, recording):
             )
         ),
     )
-    result = cli(
-        analyse_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(analyse_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_UNAVAILABLE
     assert "planted-register-secret-key" not in (result.stdout + result.stderr)
     assert "[redacted]" in result.stderr
@@ -725,17 +677,13 @@ def test_plan_warning_is_printed_to_stderr(cli, monkeypatch, recording):
     monkeypatch.setattr(
         service,
         "build_plan",
-        lambda project_id, request: __import__(
-            "cli_test_helpers"
-        ).make_plan(
+        lambda project_id, request: __import__("cli_test_helpers").make_plan(
             project_id,
             warning="Budget covers only the first 20s; later spans are unscanned.",
             unscanned_spans=[TimeRange(start_ms=20000, end_ms=36000)],
         ),
     )
-    result = cli(
-        analyse_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(analyse_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_OK
     assert "WARNING: Budget covers only the first 20s" in result.stderr
     assert "Unscanned spans: [00:20.000-00:36.000)" in result.stderr
@@ -750,9 +698,7 @@ def test_review_fetch_failure_still_reports_job_status(cli, monkeypatch, recordi
             )
         ),
     )
-    result = cli(
-        analyse_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(analyse_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_OK
     data = json.loads(result.stdout)
     assert data["status"] == "complete"

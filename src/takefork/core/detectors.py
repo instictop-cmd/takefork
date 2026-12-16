@@ -289,7 +289,9 @@ def parse_custom_detectors(raw_text: str) -> list[DetectorDef]:
     return detectors
 
 
-def merged_pack(custom: list[CustomDetectorInput] | list[DetectorDef] | None, task: str, cue: str) -> list[DetectorDef]:
+def merged_pack(
+    custom: list[CustomDetectorInput] | list[DetectorDef] | None, task: str, cue: str
+) -> list[DetectorDef]:
     """Return built-ins followed by validated custom detectors."""
     defaults = get_default_detectors(task=task, success_cue=cue)
     if not custom:
@@ -302,7 +304,9 @@ def merged_pack(custom: list[CustomDetectorInput] | list[DetectorDef] | None, ta
             if not isinstance(item, DetectorDef):
                 raise DetectorConfigError("unsupported custom detector")
             if item.builtin or item.id in BUILTIN_DETECTOR_IDS:
-                raise DetectorConfigError(f"detector '{item.id}' cannot override a built-in detector")
+                raise DetectorConfigError(
+                    f"detector '{item.id}' cannot override a built-in detector"
+                )
             converted.append(item)
         ids = [item.id for item in converted]
         if len(ids) != len(set(ids)):

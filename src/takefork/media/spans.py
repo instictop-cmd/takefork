@@ -8,7 +8,8 @@ pairs so callers can pass plain data in tests.
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Sequence
+from collections.abc import Iterable, Sequence
+from typing import Any
 
 from takefork.core.models import TimeRange
 
@@ -44,7 +45,9 @@ def coerce_spans(values: Iterable[Any] | None) -> list[TimeRange]:
 
 def merge_spans(values: Sequence[TimeRange]) -> list[TimeRange]:
     """Sort and merge overlapping or adjacent half-open spans."""
-    ordered = sorted((s for s in values if s.end_ms > s.start_ms), key=lambda s: (s.start_ms, s.end_ms))
+    ordered = sorted(
+        (s for s in values if s.end_ms > s.start_ms), key=lambda s: (s.start_ms, s.end_ms)
+    )
     merged: list[TimeRange] = []
     for span in ordered:
         if merged and span.start_ms <= merged[-1].end_ms:
@@ -80,9 +83,7 @@ def inclusive_spans(
     raw = coerce_spans(included_spans)
     clamped = clamp_spans(raw, duration_ms)
     if not clamped:
-        raise InvalidMediaRequestError(
-            "The included spans do not overlap the recording duration."
-        )
+        raise InvalidMediaRequestError("The included spans do not overlap the recording duration.")
     return clamped
 
 

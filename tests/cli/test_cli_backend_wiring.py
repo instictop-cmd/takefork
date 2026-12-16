@@ -179,9 +179,7 @@ def test_manifest_adapter_uses_real_manifest_builder_context():
     ]
     from takefork.media.manifest import manifest_from_review
 
-    result = _backend._call_manifest_builder(
-        manifest_from_review, review, outputs=outputs
-    )
+    result = _backend._call_manifest_builder(manifest_from_review, review, outputs=outputs)
     assert result.outputs[0].file == "demo.mp4"
     assert result.outputs[0].source == "b"
     assert list(result.outputs[0].range_ms) == [18000, 32000]

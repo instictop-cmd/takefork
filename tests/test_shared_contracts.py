@@ -138,7 +138,9 @@ def test_default_detector_pack_is_complete_and_contextual() -> None:
     assert all(item.threshold == 0.8 for item in pack)
     assert len(det.detector_hash(pack)) == 64
     assert det.detector_hash(pack) == det.detector_hash(det.get_default_detectors(task, cue))
-    assert det.detector_hash(pack) != det.detector_hash(det.get_default_detectors("Other task", cue))
+    assert det.detector_hash(pack) != det.detector_hash(
+        det.get_default_detectors("Other task", cue)
+    )
     assert det.detector_pack_version() == DEFAULT_DETECTOR_PACK_VERSION
 
 
@@ -183,9 +185,7 @@ def test_custom_detector_inputs_validate() -> None:
     pack = det.merged_pack(inputs, "Join the waitlist", "Confirmation")
     assert pack[-1].id == "confirmation_visible" and not pack[-1].builtin
     with pytest.raises(det.DetectorConfigError):
-        det.custom_inputs_to_detectors(
-            [CustomDetectorInput(id="error", question="Override?")]
-        )
+        det.custom_inputs_to_detectors([CustomDetectorInput(id="error", question="Override?")])
     with pytest.raises(det.DetectorConfigError):
         det.custom_inputs_to_detectors(
             [

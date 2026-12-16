@@ -69,7 +69,10 @@ def test_canonical_sample_baseline_exact() -> None:
         Outcome.SUCCESS,
         28000,
     )
-    assert all(att.origin is Origin.SAMPLE_HAND_LABELED and att.manual is False for att in baseline.attempts)
+    assert all(
+        att.origin is Origin.SAMPLE_HAND_LABELED and att.manual is False
+        for att in baseline.attempts
+    )
     assert all(att.review_status.value == "ok" for att in baseline.attempts)
 
     # Ranking: only b is a complete success and is rank 1 / recommended.

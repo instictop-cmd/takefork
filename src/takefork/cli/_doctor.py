@@ -89,9 +89,7 @@ def _first_error_line(proc: subprocess.CompletedProcess, fallback: str) -> str:
 def check_python() -> CheckResult:
     version = sys.version.split()[0]
     if sys.version_info >= (3, 11):  # noqa: UP036 - runtime guard for older interpreters
-        return CheckResult(
-            "Python", "PASS", f"Python {version} (requires 3.11+)"
-        )
+        return CheckResult("Python", "PASS", f"Python {version} (requires 3.11+)")
     return CheckResult(
         "Python",
         "FAIL",
@@ -140,9 +138,7 @@ def check_ffmpeg() -> CheckResult:
             check=False,
         )
     except FileNotFoundError:
-        return CheckResult(
-            "FFmpeg", "FAIL", "ffmpeg could not be launched", fix=_FFMPEG_FIX
-        )
+        return CheckResult("FFmpeg", "FAIL", "ffmpeg could not be launched", fix=_FFMPEG_FIX)
     except subprocess.TimeoutExpired:
         return CheckResult(
             "FFmpeg",
@@ -168,9 +164,7 @@ def check_ffmpeg() -> CheckResult:
             fix=_FFMPEG_FIX,
         )
     version_text = f"ffmpeg {version}" if version else "ffmpeg"
-    return CheckResult(
-        "FFmpeg", "PASS", f"{version_text} runnable; decode test passed"
-    )
+    return CheckResult("FFmpeg", "PASS", f"{version_text} runnable; decode test passed")
 
 
 def check_ffprobe() -> CheckResult:
@@ -254,18 +248,14 @@ def find_sample_recording(sample_dir: Path, manifest: dict | None = None) -> Pat
         path
         for path in candidates
         if any(token in path.stem.lower() for token in ("record", "source", "sample", "capture"))
-        and not any(
-            token in path.stem.lower() for token in ("demo", "evidence", "output", "clip")
-        )
+        and not any(token in path.stem.lower() for token in ("demo", "evidence", "output", "clip"))
     ]
     if preferred_candidates:
         return preferred_candidates[0]
     filtered = [
         path
         for path in candidates
-        if not any(
-            token in path.stem.lower() for token in ("demo", "evidence", "output", "clip")
-        )
+        if not any(token in path.stem.lower() for token in ("demo", "evidence", "output", "clip"))
     ]
     return filtered[0] if filtered else None
 

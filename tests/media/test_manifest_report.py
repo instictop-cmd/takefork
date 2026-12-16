@@ -61,7 +61,11 @@ def _sample_meta() -> dict:
             "match_evidence": ["same waitlist submit action"],
         },
         "attempts": {
-            "a": {"evidence_label": "Couldn't join. Try again.", "explanation": "", "uncertainty": ""},
+            "a": {
+                "evidence_label": "Couldn't join. Try again.",
+                "explanation": "",
+                "uncertainty": "",
+            },
             "b": {"evidence_label": "You're on the list.", "explanation": "", "uncertainty": ""},
         },
     }
@@ -254,7 +258,15 @@ def test_manifest_multiple_evidence_and_custom_names():
     ]
     # Empty OutputSpec filename falls back to the canonical derived name.
     review.evidence = [
-        OutputSpec(id="ev", kind="evidence", attempt_id="z", start_ms=1000, end_ms=2000, filename="", label="")
+        OutputSpec(
+            id="ev",
+            kind="evidence",
+            attempt_id="z",
+            start_ms=1000,
+            end_ms=2000,
+            filename="",
+            label="",
+        )
     ]
     fallback = manifest_from_review(review)
     assert [output.file for output in fallback.outputs] == [
@@ -320,7 +332,9 @@ def test_manifest_outputs_override_and_invalid_entries():
     with pytest.raises(InvalidMediaRequestError):
         manifest_from_review(review, outputs=[{"file": "x.mp4", "attempt_id": "b"}])
     with pytest.raises(UnsafeOutputPathError):
-        manifest_from_review(review, outputs=[{"file": "../x.mp4", "attempt_id": "b", "range_ms": [0, 100]}])
+        manifest_from_review(
+            review, outputs=[{"file": "../x.mp4", "attempt_id": "b", "range_ms": [0, 100]}]
+        )
 
 
 @pytest.mark.parametrize(
@@ -392,10 +406,15 @@ def test_canonical_report_is_deterministic_and_complete():
     assert "## Comparison" in report
     assert "pair-a-b" in report
     assert "**Left:** attempt `a` — outcome **error**, action anchor 00:08.000 (8000 ms)" in report
-    assert "**Right:** attempt `b` — outcome **success**, action anchor 00:26.000 (26000 ms)" in report
+    assert (
+        "**Right:** attempt `b` — outcome **success**, action anchor 00:26.000 (26000 ms)" in report
+    )
     assert "**Shared offset:** +2.000 s (2000 ms) after each action anchor" in report
-    assert "**Source clocks at the difference:** left 00:10.000 (10000 ms); right 00:28.000 (28000 ms)" in report
-    assert "**Captions:** left \"Couldn't join\"; right \"You're on the list.\"" in report
+    assert (
+        "**Source clocks at the difference:** left 00:10.000 (10000 ms); right 00:28.000 (28000 ms)"
+        in report
+    )
+    assert '**Captions:** left "Couldn\'t join"; right "You\'re on the list."' in report
     assert "**First observed difference:**" in report
     assert "**Match evidence:**" in report
     for item in _sample_meta()["pair"].get("match_evidence", []):
@@ -456,7 +475,9 @@ def test_report_escapes_markdown_and_url_encodes_links():
     assert "Cue \\*with\\* \\_markdown\\_ \\<b\\>" in report
     assert "Clean \\| \\[demo\\]" in report
     # Link label is Markdown escaped; href is percent-encoded and relative.
-    assert "[clips/demo \\| \\[cut\\] (1).mp4](clips/demo%20%7C%20%5Bcut%5D%20%281%29.mp4)" in report
+    assert (
+        "[clips/demo \\| \\[cut\\] (1).mp4](clips/demo%20%7C%20%5Bcut%5D%20%281%29.mp4)" in report
+    )
     assert "clips/demo | [cut]" not in report
     # Header and task lines must not break tables.
     assert markdown_link("evidence/a b.mp4") == "[evidence/a b.mp4](evidence/a%20b.mp4)"
@@ -606,9 +627,7 @@ def test_live_report_lists_manual_corrections_separately():
                 id="e1",
                 revision=1,
                 actor="user",
-                action=MarkOutcomeAction(
-                    attempt_id="b", outcome=Outcome.SUCCESS, outcome_ms=9000
-                ),
+                action=MarkOutcomeAction(attempt_id="b", outcome=Outcome.SUCCESS, outcome_ms=9000),
                 summary="Marked b as success | [manual]",
                 created_at="2026-01-01T00:00:00Z",
             ),
@@ -641,7 +660,10 @@ def test_live_report_lists_manual_corrections_separately():
     assert "Model saw a failure message." in report
     assert "Attempt `a` is marked needs review — sampling missed transition." in report
     assert "Attempt `a` uncertainty: Low confidence around 4 s." in report
-    assert "**Provider usage:** 6 requests (2 retries); input tokens 9000; output tokens unavailable" in report
+    assert (
+        "**Provider usage:** 6 requests (2 retries); input tokens 9000; output tokens unavailable"
+        in report
+    )
     assert "**Unscanned spans:** 00:08.000–00:12.000 (8000–12000 ms)" in report
     assert "**Scanned spans:** 00:00.000–00:08.000 (0–8000 ms)" in report
     assert "One request was cancelled; partial results only." in report
@@ -674,7 +696,10 @@ def test_report_backend_compatibility_calls_and_context():
     assert meta.get("task", "Join the waitlist") in report
     assert meta.get("success_cue", "A confirmation says I joined") in report
     assert "[demo.mp4](demo.mp4)" in report
-    assert "evidence/attempt-a.mp4" not in report.split("## Output clips", 1)[1].split("## Analysis", 1)[0]
+    assert (
+        "evidence/attempt-a.mp4"
+        not in report.split("## Output clips", 1)[1].split("## Analysis", 1)[0]
+    )
     assert "Portable manifest: [manifest.json](manifest.json)" in report
     assert "Cause unknown." in report.splitlines()
     # Report-only export context (explicit empty outputs) must not link clips.
@@ -691,7 +716,12 @@ def test_report_backend_compatibility_calls_and_context():
     assert "[evidence/attempt-a.mp4]" not in report_only
     assert "Portable manifest: [manifest.json](manifest.json)" in report_only
     # Explicit task/cue overrides (keyword form matching the documented signature).
-    custom = build_report(task="Custom task", success_cue="Custom cue", review=review, manifest=manifest_from_review(review))
+    custom = build_report(
+        task="Custom task",
+        success_cue="Custom cue",
+        review=review,
+        manifest=manifest_from_review(review),
+    )
     assert "**Task:** Custom task" in custom
     assert "**Expected result (success cue):** Custom cue" in custom
     assert "[demo.mp4](demo.mp4)" in custom

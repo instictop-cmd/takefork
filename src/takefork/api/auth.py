@@ -64,11 +64,7 @@ class HostPolicy:
                 return True
             # Browsers omit the default port 80 for http origins.
             return self.port == 80 and port is None
-        if host in LOOPBACK_HOSTNAMES:
-            return True
-        if self.allow_testclient and host == "testserver":
-            return True
-        return False
+        return host in LOOPBACK_HOSTNAMES or (self.allow_testclient and host == "testserver")
 
     def origin_allowed(self, value: str | None) -> bool:
         if value is None:

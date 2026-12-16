@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import json
 import time
 
-import pytest
 from _util import make_provider_factory, make_transport, wait_until
 
 from takefork.media import probe_media
@@ -72,7 +70,9 @@ def test_export_render_failure_returns_clear_error_and_cleans_up(harness, monkey
     assert leftovers == []
 
 
-def test_delete_project_cancels_active_job_via_api(harness_factory, service_factory, medium_video, tmp_path):
+def test_delete_project_cancels_active_job_via_api(
+    harness_factory, service_factory, medium_video, tmp_path
+):
     calls: list = []
     tr = make_transport(calls=calls, delay=0.25, probability=lambda d, p: 0.5)
     svc = service_factory(provider_factory=make_provider_factory(tr))
@@ -107,9 +107,12 @@ def test_delete_project_cancels_active_job_via_api(harness_factory, service_fact
     assert saved.read_bytes() == b"keep me"
     assert c.get(f"/v1/projects/{pid}/review").status_code == 404
     assert c.get(f"/v1/jobs/{job['job_id']}/events", headers=h).status_code == 404
-    assert c.post(
-        f"/v1/jobs/{job['job_id']}/control", json={"action": "cancel"}, headers=h
-    ).status_code == 404
+    assert (
+        c.post(
+            f"/v1/jobs/{job['job_id']}/control", json={"action": "cancel"}, headers=h
+        ).status_code
+        == 404
+    )
     # In-flight provider calls finishing do not resurrect the project.
     time.sleep(0.8)
     assert c.get(f"/v1/projects/{pid}/review").status_code == 404

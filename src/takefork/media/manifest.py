@@ -15,7 +15,8 @@ rejected with :class:`UnsafeOutputPathError`.
 from __future__ import annotations
 
 import re
-from typing import Any, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from takefork.core.models import (
     ManifestAttempt,
@@ -66,9 +67,13 @@ def validate_output_relpath(filename: Any, *, allow_empty: bool = False) -> str:
     parts = filename.split("/")
     for part in parts:
         if part in ("", ".", ".."):
-            raise UnsafeOutputPathError("Output filenames must not contain empty, '.' or '..' segments.")
+            raise UnsafeOutputPathError(
+                "Output filenames must not contain empty, '.' or '..' segments."
+            )
         if part != part.strip() or part.endswith("."):
-            raise UnsafeOutputPathError("Output filename segments must not end with dots or spaces.")
+            raise UnsafeOutputPathError(
+                "Output filename segments must not end with dots or spaces."
+            )
         if len(part) > 200:
             raise UnsafeOutputPathError("An output filename segment is too long.")
     return "/".join(parts)
@@ -143,8 +148,8 @@ def _manifest_output_from_any(item: Any) -> ManifestOutput | None:
     if hasattr(item, "file") and hasattr(item, "source"):
         return _manifest_output_from_any(
             {
-                "file": getattr(item, "file"),
-                "source": getattr(item, "source"),
+                "file": item.file,
+                "source": item.source,
                 "range_ms": getattr(item, "range_ms", None),
             }
         )

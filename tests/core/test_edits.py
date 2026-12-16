@@ -117,7 +117,11 @@ class TestOutputEdits:
         # it manually keeps filename/range and marks origin manual.
         d1 = apply(doc, SaveAsEvidenceAction(attempt_id="a"))
         ev_a = next(e for e in d1.state.evidence if e.attempt_id == "a")
-        assert (ev_a.filename, ev_a.start_ms, ev_a.end_ms) == ("evidence/attempt-a.mp4", 3000, 13000)
+        assert (ev_a.filename, ev_a.start_ms, ev_a.end_ms) == (
+            "evidence/attempt-a.mp4",
+            3000,
+            13000,
+        )
         assert ev_a.origin is Origin.MANUAL
         # Saving evidence for success attempt b uses its full clamped range.
         d2 = apply(d1, SaveAsEvidenceAction(attempt_id="b"))
@@ -285,7 +289,13 @@ class TestMerge:
         d = apply(doc, MergeAction(attempt_ids=["b", "a"]))
         assert [a.id for a in d.state.attempts] == ["a"]
         merged = d.state.attempts[0]
-        assert (merged.start_ms, merged.end_ms, merged.anchor_ms, merged.outcome, merged.outcome_ms) == (
+        assert (
+            merged.start_ms,
+            merged.end_ms,
+            merged.anchor_ms,
+            merged.outcome,
+            merged.outcome_ms,
+        ) == (
             0,
             32000,
             26000,
@@ -510,7 +520,10 @@ class TestCreateAttempt:
         with pytest.raises(EditError):
             apply(doc, CreateAttemptAction(start_ms=35000, end_ms=37000, outcome="success"))
         with pytest.raises(EditError):
-            apply(doc, CreateAttemptAction(start_ms=1000, end_ms=5000, anchor_ms=6000, outcome="success"))
+            apply(
+                doc,
+                CreateAttemptAction(start_ms=1000, end_ms=5000, anchor_ms=6000, outcome="success"),
+            )
         with pytest.raises(EditError):
             apply(
                 doc,
@@ -545,9 +558,7 @@ class TestUpdatePair:
             apply(doc, UpdatePairAction(pair_id="pair-a-b", offset_ms=6001))
         assert info.value.code == "invalid_offset"
         with pytest.raises(EditError):
-            patch_document(
-                doc, 0, {"kind": "update_pair", "pair_id": "pair-a-b", "offset_ms": -1}
-            )
+            patch_document(doc, 0, {"kind": "update_pair", "pair_id": "pair-a-b", "offset_ms": -1})
 
     def test_unpair(self) -> None:
         d = apply(base_doc(), UpdatePairAction(pair_id="pair-a-b", unpair=True))
@@ -634,7 +645,9 @@ class TestUpdatePair:
         assert pair.confirmed is True
 
     def test_pair_needs_anchors(self) -> None:
-        doc = apply(base_doc(), CreateAttemptAction(start_ms=33000, end_ms=35500, outcome="success"))
+        doc = apply(
+            base_doc(), CreateAttemptAction(start_ms=33000, end_ms=35500, outcome="success")
+        )
         created = next(a for a in doc.state.attempts if a.manual)
         with pytest.raises(EditError) as info:
             apply(doc, UpdatePairAction(left="b", right=created.id))

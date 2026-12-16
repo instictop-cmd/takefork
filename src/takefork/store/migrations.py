@@ -90,9 +90,7 @@ def discover_migrations(migrations_dir: str | Path | None = None) -> list[Migrat
             continue
         match = _MIGRATION_FILE_RE.match(name)
         if not match:
-            raise MigrationError(
-                f"invalid migration filename '{name}'; expected NNN_name.sql"
-            )
+            raise MigrationError(f"invalid migration filename '{name}'; expected NNN_name.sql")
         version = int(match.group(1))
         if version in seen_versions:
             raise MigrationError(
@@ -286,7 +284,9 @@ def apply_pending_migrations(
         try:
             create_backup(conn, backup_path)
         except sqlite3.Error as exc:
-            raise MigrationError(f"could not back up database before {migration.filename}: {exc}") from exc
+            raise MigrationError(
+                f"could not back up database before {migration.filename}: {exc}"
+            ) from exc
         if not verify_backup(backup_path, expected_tables=before_tables):
             raise MigrationError(
                 f"backup verification failed before applying {migration.filename}: {backup_path}"
@@ -322,7 +322,11 @@ def apply_pending_migrations(
             backup_path=str(backup_path),
             backup_verified=True,
         )
-    return [record for version, record in sorted(already.items()) if version in {m.version for m in migrations}]
+    return [
+        record
+        for version, record in sorted(already.items())
+        if version in {m.version for m in migrations}
+    ]
 
 
 def apply_migrations(
@@ -382,8 +386,10 @@ def rollback_migration(
     """
     records = {record.version: record for record in applied_migrations(db_path)}
     record = records.get(version)
-    resolved = Path(backup_path) if backup_path is not None else (
-        Path(record.backup_path) if record and record.backup_path else None
+    resolved = (
+        Path(backup_path)
+        if backup_path is not None
+        else (Path(record.backup_path) if record and record.backup_path else None)
     )
     if record is None or resolved is None:
         raise MigrationError(f"no recorded migration {version} with a backup")

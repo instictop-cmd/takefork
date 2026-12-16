@@ -67,13 +67,9 @@ def _safe_relpath(out_dir: Path, filename: Any) -> tuple[str, Path]:
     text = filename.strip().replace("\\", "/")
     pure = PurePosixPath(text)
     if pure.is_absolute():
-        raise CliError(
-            f"Refusing unsafe absolute output filename '{filename}'.", EXIT_INVALID
-        )
+        raise CliError(f"Refusing unsafe absolute output filename '{filename}'.", EXIT_INVALID)
     if not pure.parts or any(part in ("", ".", "..") for part in pure.parts):
-        raise CliError(
-            f"Refusing unsafe output filename '{filename}'.", EXIT_INVALID
-        )
+        raise CliError(f"Refusing unsafe output filename '{filename}'.", EXIT_INVALID)
     destination = (out_dir / Path(*pure.parts)).resolve()
     try:
         destination.relative_to(out_dir)
@@ -106,9 +102,7 @@ def _describe_evidence(evidence: list[PlannedOutput]) -> None:
         "  Evidence clips can expose personal data (emails, passwords, "
         "notifications, private screens)."
     )
-    _io.err_line(
-        "  Preview these exact ranges in `takefork review` before sharing:"
-    )
+    _io.err_line("  Preview these exact ranges in `takefork review` before sharing:")
     for output in evidence:
         _io.err_line(
             f"  {output.relpath}  attempt {output.attempt_id or '?'}  "
@@ -116,9 +110,7 @@ def _describe_evidence(evidence: list[PlannedOutput]) -> None:
         )
 
 
-def _check_collisions(
-    planned: list[PlannedOutput], out_dir: Path, *, overwrite: bool
-) -> None:
+def _check_collisions(planned: list[PlannedOutput], out_dir: Path, *, overwrite: bool) -> None:
     collisions: list[str] = []
     bad_targets: list[str] = []
     for output in planned:
@@ -132,7 +124,9 @@ def _check_collisions(
         parent = destination.parent
         while parent != out_dir and parent.is_relative_to(out_dir):
             if parent.exists() and not parent.is_dir():
-                bad_targets.append(f"{output.relpath} (parent {parent.relative_to(out_dir)} is not a directory)")
+                bad_targets.append(
+                    f"{output.relpath} (parent {parent.relative_to(out_dir)} is not a directory)"
+                )
                 break
             parent = parent.parent
     if bad_targets:
@@ -204,13 +198,9 @@ def _finalize_status(
             }
         )
     else:
-        _io.out_line(
-            f"Exported {len(files)} file(s) to {out_dir} (revision {current_revision}):"
-        )
+        _io.out_line(f"Exported {len(files)} file(s) to {out_dir} (revision {current_revision}):")
         for item in files:
-            _io.out_line(
-                f"  {item['file']}  {item['sha256']}  {item['size_bytes']} bytes"
-            )
+            _io.out_line(f"  {item['file']}  {item['sha256']}  {item['size_bytes']} bytes")
     return EXIT_OK
 
 
@@ -243,9 +233,7 @@ def run_export(
 
     out_dir = Path(str(out)).expanduser().resolve()
     if out_dir.exists() and not out_dir.is_dir():
-        raise CliError(
-            f"--out exists but is not a directory: {out}", EXIT_INVALID
-        )
+        raise CliError(f"--out exists but is not a directory: {out}", EXIT_INVALID)
 
     service = _backend.get_service()
     try:
@@ -262,7 +250,11 @@ def run_export(
                 f"Could not load review state for project '{project_id}': {message}",
                 EXIT_INVALID,
             ) from None
-        if converted.code == "not_found" or "project" in converted.message.lower() and "not found" in converted.message.lower():
+        if (
+            converted.code == "not_found"
+            or "project" in converted.message.lower()
+            and "not found" in converted.message.lower()
+        ):
             raise CliError(
                 f"Project '{project_id}' does not exist. Run `takefork sample --project sample` "
                 "or analyse a recording first.",
@@ -271,9 +263,7 @@ def run_export(
             ) from None
         raise converted from None
     if review is None:
-        raise CliError(
-            f"Project '{project_id}' does not exist.", EXIT_INVALID, code="not_found"
-        )
+        raise CliError(f"Project '{project_id}' does not exist.", EXIT_INVALID, code="not_found")
 
     current_revision = _int_or_none(_get(review, "revision"))
     if current_revision is None:
@@ -299,9 +289,7 @@ def run_export(
                 f"`takefork review {project_id}` or mark a take manually, then export again."
             )
             if attempts:
-                outcomes = [
-                    str(_get(item, "outcome", "unknown")) for item in attempts
-                ]
+                outcomes = [str(_get(item, "outcome", "unknown")) for item in attempts]
                 if "success" not in outcomes:
                     hint = (
                         "No clean demo take is available because no success was confirmed. "
@@ -355,16 +343,12 @@ def run_export(
 
     if report:
         relpath, destination = _safe_relpath(out_dir, _REPORT_FILENAME)
-        planned.append(
-            PlannedOutput(kind="report", relpath=relpath, destination=destination)
-        )
+        planned.append(PlannedOutput(kind="report", relpath=relpath, destination=destination))
 
     manifest_included = not no_manifest
     if manifest_included:
         relpath, destination = _safe_relpath(out_dir, _MANIFEST_FILENAME)
-        planned.append(
-            PlannedOutput(kind="manifest", relpath=relpath, destination=destination)
-        )
+        planned.append(PlannedOutput(kind="manifest", relpath=relpath, destination=destination))
 
     # Validate clip metadata before touching the filesystem.
     for output in planned:
@@ -425,9 +409,7 @@ def run_export(
         try:
             source_path = Path(_backend.get_original_source_path(service, project_id))
         except CliError as exc:
-            raise CliError(
-                exc.message, EXIT_RENDER, code="render_failed"
-            ) from None
+            raise CliError(exc.message, EXIT_RENDER, code="render_failed") from None
         except Exception as exc:
             if os.environ.get("TAKEFORK_DEBUG"):
                 raise
@@ -468,9 +450,7 @@ def run_export(
                 out_dir.rmdir()
 
     try:
-        stage_dir = Path(
-            tempfile.mkdtemp(prefix=".takefork-export-", dir=str(out_dir))
-        )
+        stage_dir = Path(tempfile.mkdtemp(prefix=".takefork-export-", dir=str(out_dir)))
         clip_context = _context_outputs(planned)
         manifest_present = any(output.kind == "manifest" for output in planned)
         report_task, report_success = (
@@ -488,9 +468,7 @@ def run_export(
             manifest_review = review
             if hasattr(review, "model_copy"):
                 try:
-                    manifest_review = review.model_copy(
-                        update={"demo": None, "evidence": []}
-                    )
+                    manifest_review = review.model_copy(update={"demo": None, "evidence": []})
                 except Exception:
                     manifest_review = review
             empty_manifest_json = _backend.build_manifest(
@@ -508,9 +486,7 @@ def run_export(
             )
             try:
                 parsed_empty = json.loads(manifest_content_cache)
-                report_manifest_payload = (
-                    parsed_empty if isinstance(parsed_empty, dict) else None
-                )
+                report_manifest_payload = parsed_empty if isinstance(parsed_empty, dict) else None
             except ValueError:
                 report_manifest_payload = None
 
@@ -530,9 +506,7 @@ def run_export(
                     end_ms=int(output.end_ms or 0),
                 )
                 if not staged_path.is_file() or staged_path.stat().st_size <= 0:
-                    raise RuntimeError(
-                        f"renderer produced no output for {output.relpath}"
-                    )
+                    raise RuntimeError(f"renderer produced no output for {output.relpath}")
             elif output.kind == "report":
                 _io.err_line(f"Writing {output.relpath} ...")
                 report_context = {
@@ -553,9 +527,7 @@ def run_export(
                 }
                 if report_manifest_payload is not None:
                     report_context["manifest"] = report_manifest_payload
-                report_content = _backend.build_report_markdown(
-                    review, **report_context
-                )
+                report_content = _backend.build_report_markdown(review, **report_context)
                 if isinstance(report_content, bytes):
                     staged_path.write_bytes(report_content)
                 else:
@@ -582,9 +554,7 @@ def run_export(
                             )
                         except Exception:
                             manifest_review = review
-                    manifest_content = _backend.build_manifest(
-                        manifest_review, **manifest_context
-                    )
+                    manifest_content = _backend.build_manifest(manifest_review, **manifest_context)
                     if isinstance(manifest_content, bytes):
                         manifest_text = manifest_content.decode("utf-8")
                     else:
@@ -607,10 +577,7 @@ def run_export(
             )
 
         # Compute hashes/sizes before finalization, then atomically move each file.
-        pre_existing = {
-            output.relpath: os.path.lexists(output.destination)
-            for output in planned
-        }
+        pre_existing = {output.relpath: os.path.lexists(output.destination) for output in planned}
         for record in rendered:
             staged_path = record["staged_path"]
             record["size_bytes"] = staged_path.stat().st_size

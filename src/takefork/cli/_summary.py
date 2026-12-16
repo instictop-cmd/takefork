@@ -133,7 +133,9 @@ def determine_status(record: Any, review: Any = None, *, user_cancelled: bool = 
         return "cancelled"
     job_raw = normalize_status(_get(record, "status"))
     analysis_raw = normalize_status(_get(_get(review, "analysis"), "status"))
-    has_error = _get(record, "error") is not None or _get(_get(review, "analysis"), "error") is not None
+    has_error = (
+        _get(record, "error") is not None or _get(_get(review, "analysis"), "error") is not None
+    )
 
     if job_raw in _CANCELLED:
         return "cancelled"
@@ -198,7 +200,18 @@ def failed_exit_code(error_code: str | None, error_message: str | None) -> int:
     text = (error_message or "").lower()
     if any(
         token in text
-        for token in ("api key", "credential", "unauthor", "forbidden", "401", "403", "quota", "unavailable", "connection", "timeout")
+        for token in (
+            "api key",
+            "credential",
+            "unauthor",
+            "forbidden",
+            "401",
+            "403",
+            "quota",
+            "unavailable",
+            "connection",
+            "timeout",
+        )
     ):
         return EXIT_UNAVAILABLE
     return EXIT_UNAVAILABLE
@@ -218,9 +231,7 @@ def _analysis_dict(analysis: Any, *, record: Any, model: str | None) -> dict[str
     if not base["skipped_intervals"] and record is not None:
         record_skipped = _get(record, "skipped_intervals")
         if record_skipped:
-            base["skipped_intervals"] = [
-                _io.jsonable(item) for item in record_skipped
-            ]
+            base["skipped_intervals"] = [_io.jsonable(item) for item in record_skipped]
     if base.get("usage") is None:
         base["usage"] = _usage_dict(_get(record, "usage"))
     if base.get("model") is None and model:
@@ -241,10 +252,7 @@ def extract_observations(value: Any) -> list[dict[str, Any]]:
         items = getattr(value, "observations", None)
     if not items:
         return []
-    result = [
-        {key: _io.jsonable(_get(item, key)) for key in _OBSERVATION_KEYS}
-        for item in items
-    ]
+    result = [{key: _io.jsonable(_get(item, key)) for key in _OBSERVATION_KEYS} for item in items]
     result.sort(
         key=lambda row: (
             row.get("pts_ms") if row.get("pts_ms") is not None else 0,
@@ -276,10 +284,7 @@ def build_summary(
     if usage is None and analysis.get("usage") is not None:
         usage = analysis["usage"]
 
-    attempts = [
-        _pick(attempt, _ATTEMPT_KEYS) or {}
-        for attempt in (_get(review, "attempts") or [])
-    ]
+    attempts = [_pick(attempt, _ATTEMPT_KEYS) or {} for attempt in (_get(review, "attempts") or [])]
     pairs = [_pick(pair, _PAIR_KEYS) or {} for pair in (_get(review, "pairs") or [])]
     demo_obj = _get(review, "demo")
     demo = None
@@ -304,9 +309,7 @@ def build_summary(
     excluded_spans = [_io.jsonable(item) for item in (_get(review, "excluded_spans") or [])]
     unscanned_spans = [
         _io.jsonable(item)
-        for item in (
-            _get(review, "unscanned_spans") or analysis.get("unscanned_spans") or []
-        )
+        for item in (_get(review, "unscanned_spans") or analysis.get("unscanned_spans") or [])
     ]
     summary: dict[str, Any] = {
         "project_id": project_id,
@@ -378,7 +381,9 @@ def _format_offset(offset_ms: Any) -> str:
 def _attempt_line(attempt: dict[str, Any]) -> str:
     attempt_id = attempt.get("id", "?")
     outcome = attempt.get("outcome", "unknown")
-    span = format_range({"start_ms": attempt.get("start_ms", 0), "end_ms": attempt.get("end_ms", 0)})
+    span = format_range(
+        {"start_ms": attempt.get("start_ms", 0), "end_ms": attempt.get("end_ms", 0)}
+    )
     bits = [f"  {attempt_id}  {outcome:<7} {span}"]
     if attempt.get("anchor_ms") is not None:
         bits.append(f"action={format_timecode(int(attempt['anchor_ms']))}")
@@ -431,8 +436,8 @@ def print_analysis_summary(summary: dict[str, Any], *, verify_live: bool = False
         pair_text = f"Pair: {pair.get('left')} <-> {pair.get('right')} offset {_format_offset(pair.get('offset_ms'))}"
         if pair.get("caption_left") or pair.get("caption_right"):
             pair_text += (
-                f" captions: \"{pair.get('caption_left') or ''}\" / "
-                f"\"{pair.get('caption_right') or ''}\""
+                f' captions: "{pair.get("caption_left") or ""}" / '
+                f'"{pair.get("caption_right") or ""}"'
             )
         _io.out_line(pair_text)
 
@@ -462,8 +467,7 @@ def print_analysis_summary(summary: dict[str, Any], *, verify_live: bool = False
     unscanned = summary.get("unscanned_spans") or []
     skipped = analysis.get("skipped_intervals") or []
     _io.out_line(
-        f"Unscanned spans: {format_ranges(unscanned)} | "
-        f"Skipped intervals: {format_ranges(skipped)}"
+        f"Unscanned spans: {format_ranges(unscanned)} | Skipped intervals: {format_ranges(skipped)}"
     )
 
     if verify_live:

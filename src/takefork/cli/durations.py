@@ -53,9 +53,7 @@ def parse_clock_ms(text: str, *, field: str = "time") -> int:
     raw = text.strip()
     match = _CLOCK_RE.match(raw)
     if not match:
-        raise DurationError(
-            f"invalid {field} '{text}': use MM:SS or HH:MM:SS (for example 0:10)"
-        )
+        raise DurationError(f"invalid {field} '{text}': use MM:SS or HH:MM:SS (for example 0:10)")
     parts = [int(part) for part in match.group("clock").split(":")]
     frac = match.group("frac") or ""
     milliseconds = int((frac + "000")[:3]) if frac else 0
@@ -67,9 +65,7 @@ def parse_clock_ms(text: str, *, field: str = "time") -> int:
     else:
         hours, minutes, seconds = parts
         if minutes >= 60 or seconds >= 60:
-            raise DurationError(
-                f"invalid {field} '{text}': minutes and seconds must be below 60"
-            )
+            raise DurationError(f"invalid {field} '{text}': minutes and seconds must be below 60")
         total = (hours * 3600 + minutes * 60 + seconds) * 1000
     return total + milliseconds
 
@@ -81,9 +77,7 @@ def is_clock(text: str) -> bool:
 def _parse_range_endpoint(text: str, *, original: str) -> int:
     value = text.strip()
     if not value:
-        raise DurationError(
-            f"invalid --include range '{original}': missing start or end"
-        )
+        raise DurationError(f"invalid --include range '{original}': missing start or end")
     try:
         if is_clock(value):
             return parse_clock_ms(value, field="--include time")
@@ -112,9 +106,7 @@ def parse_include_range(text: str) -> TimeRange:
     start = _parse_range_endpoint(parts[0], original=text)
     end = _parse_range_endpoint(parts[1], original=text)
     if end <= start:
-        raise DurationError(
-            f"invalid --include range '{text}': end must be greater than start"
-        )
+        raise DurationError(f"invalid --include range '{text}': end must be greater than start")
     return TimeRange(start_ms=start, end_ms=end)
 
 

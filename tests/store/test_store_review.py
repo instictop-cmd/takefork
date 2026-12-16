@@ -139,9 +139,7 @@ class TestOptimisticConcurrency:
 
         # Without expected_revision, saving a doc at the current revision works
         # in place, while a mismatched document revision is stale.
-        same = store.get_review_document("sample").model_copy(
-            update={"warnings": ["updated"]}
-        )
+        same = store.get_review_document("sample").model_copy(update={"warnings": ["updated"]})
         store.save_review_document(same)
         assert store.get_review_document("sample").warnings == ["updated"]
         with pytest.raises(StaleRevisionError):
@@ -226,7 +224,9 @@ class TestEditPersistence:
         store = make_store(tmp_path)
         _, doc = seed(store)
 
-        d1 = store.patch_review("sample", ReviewPatchRequest(revision=0, action=UseForDemoAction(attempt_id="a")))
+        d1 = store.patch_review(
+            "sample", ReviewPatchRequest(revision=0, action=UseForDemoAction(attempt_id="a"))
+        )
         assert d1.revision == 1 and d1.state.demo.attempt_id == "a"
         assert d1.state.demo.origin.value == "manual"
 
@@ -308,10 +308,16 @@ class TestEditPersistence:
         with pytest.raises(StaleRevisionError):
             store.patch_review(
                 "sample",
-                ReviewPatchRequest(revision=0, action=MoveAnchorAction(attempt_id="a", anchor_ms=6000)),
+                ReviewPatchRequest(
+                    revision=0, action=MoveAnchorAction(attempt_id="a", anchor_ms=6000)
+                ),
             )
         with pytest.raises(EditError):
-            store.append_edit("sample", expected_revision=1, action=MoveAnchorAction(attempt_id="zzz", anchor_ms=1))
+            store.append_edit(
+                "sample",
+                expected_revision=1,
+                action=MoveAnchorAction(attempt_id="zzz", anchor_ms=1),
+            )
         assert store.get_review_document("sample").revision == 1
         with pytest.raises(NotFoundError):
             store.append_edit("missing", expected_revision=0, action=UndoAction())
@@ -350,7 +356,9 @@ class TestRescanStore:
             "sample", expected_revision=1, action=MoveAnchorAction(attempt_id="a", anchor_ms=7000)
         )
         d3 = store.append_edit(
-            "sample", expected_revision=2, action=UpdatePairAction(pair_id="pair-a-b", offset_ms=1500)
+            "sample",
+            expected_revision=2,
+            action=UpdatePairAction(pair_id="pair-a-b", offset_ms=1500),
         )
         assert d3.revision == 3
         new_baseline = canonical_sample_baseline(project)
@@ -375,7 +383,9 @@ class TestRescanStore:
     def test_rescan_invalidated_edit_preserved_as_conflict(self, tmp_path: Path) -> None:
         store = make_store(tmp_path)
         project, _ = seed(store)
-        store.append_edit("sample", expected_revision=0, action=MoveAnchorAction(attempt_id="a", anchor_ms=7000))
+        store.append_edit(
+            "sample", expected_revision=0, action=MoveAnchorAction(attempt_id="a", anchor_ms=7000)
+        )
         store.append_edit("sample", expected_revision=1, action=UseForDemoAction(attempt_id="a"))
         truncated = project.model_copy(update={"duration_ms": 5000})
         new_baseline = canonical_sample_baseline(
@@ -404,7 +414,9 @@ class TestRescanStore:
             "sample", expected_revision=1, action=SaveAsEvidenceAction(attempt_id="b")
         )
         # Second project with its own review doc and edit.
-        p2 = ProjectSummary(id="other", title="Other", mode=Mode.SAMPLE, source_name="o.mp4", duration_ms=36000)
+        p2 = ProjectSummary(
+            id="other", title="Other", mode=Mode.SAMPLE, source_name="o.mp4", duration_ms=36000
+        )
         store.create_project(p2)
         store.create_review_document("other", canonical_sample_baseline(p2))
         store.append_edit("other", expected_revision=0, action=UseForDemoAction(attempt_id="a"))

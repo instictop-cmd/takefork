@@ -18,16 +18,13 @@ from _util import (  # noqa: E402
     make_transport,
     make_video,
     sample_available,
-    sample_probability,
     wait_until,
 )
 
 from takefork.core.models import (  # noqa: E402
-    ExportRequest,
     MoveAnchorAction,
     PlanRequest,
     ReviewPatchRequest,
-    UseForDemoAction,
 )
 from takefork.media import probe_media  # noqa: E402
 from takefork.providers.gemini import GeminiDecisionClient  # noqa: E402
@@ -142,10 +139,8 @@ def test_upload_registers_managed_workspace_and_cleans_failures(tmp_path, media)
 
 def test_plan_errors_source_change_and_budget_warning(svc, media, tmp_path):
     # Budget shortfall: a 14 s static recording needs more than 1 request.
-    created = svc.register_local_source(media["medium"], project_id="budget")
-    plan = svc.build_plan(
-        "budget", PlanRequest(task="Do it", success_cue="Done", max_requests=1)
-    )
+    svc.register_local_source(media["medium"], project_id="budget")
+    plan = svc.build_plan("budget", PlanRequest(task="Do it", success_cue="Done", max_requests=1))
     assert plan.hard_cap == 1
     assert plan.planned_requests <= 1
     assert plan.unscanned_spans, "shortfall must be visible"
@@ -215,7 +210,7 @@ def test_source_proxy_for_audio_and_frames_cache(svc, media, tmp_path, monkeypat
     # Exports always use the original source, not the proxy.
     assert svc.get_original_source_path("voiced") == audio.resolve()
     # Silent compatible source plays directly without a proxy.
-    silent = svc.register_local_source(media["small"], project_id="silent")
+    svc.register_local_source(media["small"], project_id="silent")
     assert svc.source_media_path("silent") == media["small"].resolve()
     assert not (svc.projects_root / "silent" / "review_proxy.mp4").exists()
 
@@ -246,6 +241,7 @@ def test_source_proxy_for_audio_and_frames_cache(svc, media, tmp_path, monkeypat
     assert bad_attempt.value.code == "not_found"
     with pytest.raises(ServiceError):
         svc.get_frame_jpeg("missing-project", 0)
+
     # Proxy failure surfaces as a clear API error and leaves no proxy file.
     def _fail_proxy(*_a, **_k):
         raise ServiceError("render_failed", "proxy rendering failed", 500)
@@ -320,7 +316,7 @@ def test_live_job_derivation_cache_rescan_and_manual_edits(tmp_path, monkeypatch
     assert review.project.analysis_status.value == "complete"
     assert review.analysis.run_id
     ids = {a.id: a for a in review.attempts}
-    assert len(review.attempts) >= 2
+    assert len(ids) == len(review.attempts) and len(review.attempts) >= 2
     error_attempt = next(a for a in review.attempts if a.outcome.value == "error")
     success_attempt = next(a for a in review.attempts if a.outcome.value == "success")
     assert error_attempt.anchor_ms is not None and error_attempt.outcome_ms is not None
@@ -449,7 +445,8 @@ def test_delete_cancels_active_job_and_preserves_user_files(tmp_path, media):
     with pytest.raises(ServiceError):
         svc.get_project("active")
     # Uploaded project: managed source copy is removed on delete.
-    created = svc.register_upload("managed.mp4", open(media["small"], "rb"))
+    with open(media["small"], "rb") as upload:
+        created = svc.register_upload("managed.mp4", upload)
     managed_path = svc.projects_root / created.project.id / "source.mp4"
     assert managed_path.is_file()
     svc.delete_project(created.project.id, confirm=True)

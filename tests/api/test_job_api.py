@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import re
 import time
 from pathlib import Path
 
@@ -15,10 +14,15 @@ from _util import (
     wait_until,
 )
 
-from takefork.service import ServiceError
 
-
-def prepare_project(harness, video: Path, *, task: str = "Do the task", cue: str = "It is done", max_requests: int = 8):
+def prepare_project(
+    harness,
+    video: Path,
+    *,
+    task: str = "Do the task",
+    cue: str = "It is done",
+    max_requests: int = 8,
+):
     upload = harness.client.post(
         "/v1/projects",
         files={"file": (video.name, video.read_bytes(), "video/mp4")},
@@ -51,7 +55,12 @@ def test_job_requires_matching_plan_and_key(harness, medium_video, monkeypatch):
     assert no_key.json()["error"]["code"] == "missing_key"
     assert "GEMINI_API_KEY" in no_key.json()["error"]["message"]
     # Unknown project -> 404
-    assert c.post("/v1/projects/nope/jobs", json={"plan_hash": plan["plan_hash"]}, headers=h).status_code == 404
+    assert (
+        c.post(
+            "/v1/projects/nope/jobs", json={"plan_hash": plan["plan_hash"]}, headers=h
+        ).status_code
+        == 404
+    )
     # Missing body field -> 422
     assert c.post(url, json={}, headers=h).status_code == 422
     # Sample projects cannot start live jobs.
@@ -63,7 +72,9 @@ def test_job_requires_matching_plan_and_key(harness, medium_video, monkeypatch):
     assert sample_job.json()["error"]["code"] == "invalid_input"
 
 
-def test_job_lifecycle_sse_replay_and_cache(harness_factory, service_factory, medium_video, fake_provider):
+def test_job_lifecycle_sse_replay_and_cache(
+    harness_factory, service_factory, medium_video, fake_provider
+):
     factory, transport, calls = fake_provider
     svc = service_factory(provider_factory=factory)
     harness = harness_factory(svc)
@@ -136,7 +147,10 @@ def test_job_lifecycle_sse_replay_and_cache(harness_factory, service_factory, me
 
     # Reconnect replay: after_seq and Last-Event-ID both resume cleanly.
     mid = len(parsed) // 2
-    replay = c.get(f"/v1/jobs/{job_id}/events?after_seq={mid}", headers={"cookie": f"takefork_session={harness.token}"})
+    replay = c.get(
+        f"/v1/jobs/{job_id}/events?after_seq={mid}",
+        headers={"cookie": f"takefork_session={harness.token}"},
+    )
     assert replay.status_code == 200
     replay_events = parse_sse_text(replay.text)
     assert [e["seq"] for e in replay_events] == seqs[mid:]
@@ -160,9 +174,7 @@ def test_job_lifecycle_sse_replay_and_cache(harness_factory, service_factory, me
     assert len(calls) == calls_before, "cached identical run must make zero provider calls"
     assert rec2.usage.requests == 0
     assert rec2.usage.input_tokens is None
-    events2 = parse_sse_text(
-        c.get(f"/v1/jobs/{job2}/events", headers=h).text
-    )
+    events2 = parse_sse_text(c.get(f"/v1/jobs/{job2}/events", headers=h).text)
     assert events2[-1]["stage"] == "done"
     assert events2[-1]["usage"]["requests"] == 0
     review2 = c.get(f"/v1/projects/{pid}/review").json()
@@ -171,7 +183,9 @@ def test_job_lifecycle_sse_replay_and_cache(harness_factory, service_factory, me
     assert review2["analysis"]["status"] == "complete"
     # Run list retains both runs; current observations belong to the new run.
     assert len(svc.store.raw.list_runs(pid)) == 2
-    assert c.get(f"/v1/projects/{pid}/observations").json()["run_id"] == review2["analysis"]["run_id"]
+    assert (
+        c.get(f"/v1/projects/{pid}/observations").json()["run_id"] == review2["analysis"]["run_id"]
+    )
 
 
 def parse_sse_text(text: str) -> list[dict]:
@@ -201,7 +215,12 @@ def test_sse_errors_and_auth(harness, monkeypatch):
     unknown = c.get("/v1/jobs/job-does-not-exist/events")
     assert unknown.status_code == 404
     assert unknown.json()["error"]["code"] == "not_found"
-    assert c.post("/v1/jobs/job-does-not-exist/control", json={"action": "cancel"}, headers=h).status_code == 404
+    assert (
+        c.post(
+            "/v1/jobs/job-does-not-exist/control", json={"action": "cancel"}, headers=h
+        ).status_code
+        == 404
+    )
     # Body validation runs before job lookup: an invalid action is a 422.
     invalid_action = c.post("/v1/jobs/whatever/control", json={"action": "explode"}, headers=h)
     assert invalid_action.status_code == 422
@@ -311,9 +330,7 @@ def test_provider_401_failure_is_sanitized_and_key_never_leaks(
     harness_factory, service_factory, medium_video
 ):
     calls: list = []
-    transport = make_transport(
-        calls=calls, status_sequence=[401], trailing_status=401
-    )
+    transport = make_transport(calls=calls, status_sequence=[401], trailing_status=401)
     svc = service_factory(provider_factory=make_provider_factory(transport))
     harness = harness_factory(svc)
     harness.login()
@@ -386,8 +403,10 @@ def test_partial_run_marks_failed_and_unscanned_spans(
     assert review["analysis"]["unscanned_spans"] == review["unscanned_spans"]
     scanned = review["analysis"]["scanned_spans"]
     assert scanned, "the successfully scored window must be reported as scanned"
+
     def _total(spans):
         return sum(span["end_ms"] - span["start_ms"] for span in spans)
+
     assert _total(scanned) + _total(review["unscanned_spans"]) == 20000
     assert _total(scanned) == 6000
     assert sorted(events[-1]["skipped_intervals"], key=lambda s: s["start_ms"]) == sorted(

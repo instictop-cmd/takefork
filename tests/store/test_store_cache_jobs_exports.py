@@ -97,7 +97,12 @@ class TestCacheStore:
     def test_put_get_overwrite_and_miss(self, store: Store) -> None:
         key = store.cache_key("decision", {"x": 1})
         assert store.get_cache(key) is None
-        assert store.put_cache(key, {"answers": {"f2_error": {"noul": 0.9}}}, project_id="p1", kind="decision") == key
+        assert (
+            store.put_cache(
+                key, {"answers": {"f2_error": {"noul": 0.9}}}, project_id="p1", kind="decision"
+            )
+            == key
+        )
         payload = store.get_cache(key)
         assert payload == {"answers": {"f2_error": {"noul": 0.9}}}
         # Overwrite updates payload.
@@ -108,7 +113,9 @@ class TestCacheStore:
         assert store.get_cache("shared") == [1, 2, 3]
         entries = store.list_cache_entries()
         assert {entry["cache_key"] for entry in entries} == {key, "shared"}
-        assert {entry["kind"] for entry in store.list_cache_entries(kind="decision")} == {"decision"}
+        assert {entry["kind"] for entry in store.list_cache_entries(kind="decision")} == {
+            "decision"
+        }
         # cache_get/cache_put aliases exist.
         assert store.cache_get("shared") == [1, 2, 3]
         with pytest.raises(StoreError):

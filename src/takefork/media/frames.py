@@ -117,8 +117,7 @@ def _extract(
     out_w = max(1, int(round(disp_w * scale)))
     out_h = max(1, int(round(disp_h * scale)))
     needs_filter = (
-        width_limit is not None
-        and (out_w != details.width or out_h != details.height)
+        width_limit is not None and (out_w != details.width or out_h != details.height)
     ) or details.sar != (1, 1)
 
     ffmpeg = require_ffmpeg()

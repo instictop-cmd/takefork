@@ -13,11 +13,7 @@ from pydantic import BaseModel
 
 def utc_now() -> str:
     """UTC timestamp in ISO-8601 with millisecond precision and a ``Z`` suffix."""
-    return (
-        datetime.now(UTC)
-        .isoformat(timespec="milliseconds")
-        .replace("+00:00", "Z")
-    )
+    return datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 def new_id(prefix: str) -> str:

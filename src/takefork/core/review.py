@@ -121,9 +121,7 @@ def _normalize_spans(spans: Iterable[TimeRange], duration_ms: int) -> list[TimeR
     return [TimeRange(start_ms=start, end_ms=end) for start, end in merged]
 
 
-def _subtract_spans(
-    base: Sequence[TimeRange], remove: Sequence[TimeRange]
-) -> list[TimeRange]:
+def _subtract_spans(base: Sequence[TimeRange], remove: Sequence[TimeRange]) -> list[TimeRange]:
     pieces = [(span.start_ms, span.end_ms) for span in base]
     for cut in remove:
         next_pieces: list[tuple[int, int]] = []
@@ -262,9 +260,9 @@ def _fallback_sample_meta() -> dict[str, Any]:
             "a": {
                 "evidence_label": "Couldn't join. Try again.",
                 "explanation": (
-                    'Attempt A enters demo@example.test, presses Join at about 8 s, shows a '
+                    "Attempt A enters demo@example.test, presses Join at about 8 s, shows a "
                     "pending progress indicator, then clearly displays \"Couldn't join. Try "
-                    'again.\" at about 9.2 s. The form is reset at about 13.7 s.'
+                    'again." at about 9.2 s. The form is reset at about 13.7 s.'
                 ),
                 "uncertainty": (
                     "Low: staged take with hand-labeled timings. The capture script logged the "
@@ -277,7 +275,7 @@ def _fallback_sample_meta() -> dict[str, Any]:
                 "evidence_label": "You're on the list.",
                 "explanation": (
                     "Attempt B repeats the same form entry from 18 s, presses Join at about 26 s, "
-                    'shows the pending progress indicator, then clearly displays "You\'re on the '
+                    "shows the pending progress indicator, then clearly displays \"You're on the "
                     'list." at about 27.2 s.'
                 ),
                 "uncertainty": (
@@ -328,7 +326,11 @@ def canonical_sample_baseline(
     duration = project.duration_ms if project.duration_ms > 0 else 36000
     if project.duration_ms != duration:
         project = project.model_copy(update={"duration_ms": duration})
-    spans = list(included_spans) if included_spans is not None else [TimeRange(start_ms=0, end_ms=duration)]
+    spans = (
+        list(included_spans)
+        if included_spans is not None
+        else [TimeRange(start_ms=0, end_ms=duration)]
+    )
     attempt_hints: list[dict[str, Any]] = []
     for attempt_id, overlay in canonical_sample_attempt_hints().items():
         if isinstance(overlay, dict):
@@ -432,9 +434,7 @@ def _apply_attempt_hints(
             continue
         new_id = str(hint_id) if hint_id is not None else next_attempt_id(used_ids)
         if new_id in used_ids:
-            raise EditError(
-                f"duplicate attempt hint id '{new_id}'", code="invalid_attempt_hint"
-            )
+            raise EditError(f"duplicate attempt hint id '{new_id}'", code="invalid_attempt_hint")
         payload: dict[str, Any] = {
             "id": new_id,
             "start_ms": data["start_ms"],
@@ -678,20 +678,25 @@ def derive_review(
 
     if origin is None:
         proj_mode = Mode(mode) if mode is not None else project.mode
-        if proj_mode is Mode.SAMPLE or project.mode is Mode.SAMPLE or obs and all(item.origin is Origin.SAMPLE_HAND_LABELED for item in obs):
+        if (
+            proj_mode is Mode.SAMPLE
+            or project.mode is Mode.SAMPLE
+            or obs
+            and all(item.origin is Origin.SAMPLE_HAND_LABELED for item in obs)
+        ):
             resolved_origin = Origin.SAMPLE_HAND_LABELED
         else:
             resolved_origin = Origin.LIVE_GEMINI
     else:
         resolved_origin = origin if isinstance(origin, Origin) else Origin(origin)
     resolved_mode = (
-        project.mode
-        if mode is None
-        else (mode if isinstance(mode, Mode) else Mode(mode))
+        project.mode if mode is None else (mode if isinstance(mode, Mode) else Mode(mode))
     )
 
     resolved_task = task if task is not None else (getattr(project, "task", "") or "")
-    resolved_task_tag = task_tag if task_tag is not None else (resolved_task.strip().lower() or None)
+    resolved_task_tag = (
+        task_tag if task_tag is not None else (resolved_task.strip().lower() or None)
+    )
     project_base = {
         name: getattr(project, name)
         for name in ProjectSummary.model_fields
@@ -741,9 +746,7 @@ def derive_review(
             )
         )
     if match_evidence:
-        proposal = propose_pairs(
-            attempts, match_evidence, policy=policy, origin=resolved_origin
-        )
+        proposal = propose_pairs(attempts, match_evidence, policy=policy, origin=resolved_origin)
         existing_ids = {pair.id for pair in pairs}
         existing_keys = {_pair_key(pair) for pair in pairs}
         for pair in proposal.pairs:
@@ -769,9 +772,7 @@ def derive_review(
         target = by_id[demo_target]
         if target.review_status is not ReviewStatus.IGNORED:
             try:
-                demo = derive_demo_output(
-                    target, spans=output_spans, origin=resolved_origin
-                )
+                demo = derive_demo_output(target, spans=output_spans, origin=resolved_origin)
             except EditError as exc:
                 warnings.append(f"could not derive demo output: {exc}")
 
@@ -801,9 +802,7 @@ def derive_review(
                 by_id[attempt.id] = next(item for item in attempts if item.id == attempt.id)
                 attempt = by_id[attempt.id]
         if attempt.evidence_range is None:
-            warnings.append(
-                f"attempt {attempt.id}: no valid failure evidence range after clamping"
-            )
+            warnings.append(f"attempt {attempt.id}: no valid failure evidence range after clamping")
             continue
         try:
             output = derive_evidence_output(
@@ -1043,9 +1042,7 @@ def reconcile_after_rescan(
                 existing_reason = attempt.review_reason or ""
                 new_reason = f"Conflict after rescan: {reason}"
                 if new_reason not in existing_reason:
-                    combined = (
-                        f"{existing_reason}; {new_reason}" if existing_reason else new_reason
-                    )
+                    combined = f"{existing_reason}; {new_reason}" if existing_reason else new_reason
                 else:
                     combined = existing_reason
                 attempts_final[index] = attempt.model_copy(
@@ -1087,8 +1084,7 @@ def reconcile_after_rescan(
             changed = True
             continue
         covered = any(
-            manual.start_ms <= base_attempt.start_ms
-            and base_attempt.end_ms <= manual.end_ms
+            manual.start_ms <= base_attempt.start_ms and base_attempt.end_ms <= manual.end_ms
             for manual in valid_manual_attempts
             if manual.review_status is not ReviewStatus.IGNORED
         )
@@ -1110,9 +1106,7 @@ def reconcile_after_rescan(
     prev_state_pairs = {pair.id: pair for pair in prev_state.pairs}
     removed_pair_ids = set(prev_base_pairs) - set(prev_state_pairs)
     removed_pair_keys = {
-        _pair_key(prev_base_pairs[pid])
-        for pid in removed_pair_ids
-        if pid in prev_base_pairs
+        _pair_key(prev_base_pairs[pid]) for pid in removed_pair_ids if pid in prev_base_pairs
     }
     pairs_final: list[Pair] = []
 
@@ -1252,9 +1246,7 @@ def reconcile_after_rescan(
                             else None
                         ),
                         "difference_end_ms": (
-                            base_divergence.difference_end_ms
-                            if base_divergence.resolved
-                            else None
+                            base_divergence.difference_end_ms if base_divergence.resolved else None
                         ),
                         "resolved": base_divergence.resolved,
                         "confirmed": base_pair.confirmed and base_divergence.resolved,
@@ -1277,12 +1269,12 @@ def reconcile_after_rescan(
         attempt = by_id_final.get(prev_demo.attempt_id)
         if attempt is None or attempt.review_status is ReviewStatus.IGNORED:
             changed = True
-            warn(
-                f"manual demo output dropped: attempt '{prev_demo.attempt_id}' no longer exists"
-            )
-        elif not _range_valid_for_reconcile(
-            spans, duration, prev_demo.start_ms, prev_demo.end_ms
-        ) or prev_demo.start_ms < attempt.start_ms or prev_demo.end_ms > attempt.end_ms:
+            warn(f"manual demo output dropped: attempt '{prev_demo.attempt_id}' no longer exists")
+        elif (
+            not _range_valid_for_reconcile(spans, duration, prev_demo.start_ms, prev_demo.end_ms)
+            or prev_demo.start_ms < attempt.start_ms
+            or prev_demo.end_ms > attempt.end_ms
+        ):
             conflictify(attempt.id, "manual demo output range is no longer valid")
         else:
             new_demo = prev_demo.model_copy(deep=True)
@@ -1298,9 +1290,7 @@ def reconcile_after_rescan(
             attempt is not None
             and attempt.review_status is not ReviewStatus.IGNORED
             and attempt.id not in conflicts
-            and _range_valid_for_reconcile(
-                spans, duration, candidate.start_ms, candidate.end_ms
-            )
+            and _range_valid_for_reconcile(spans, duration, candidate.start_ms, candidate.end_ms)
             and attempt.start_ms <= candidate.start_ms
             and candidate.end_ms <= attempt.end_ms
         ):
@@ -1381,9 +1371,7 @@ def reconcile_after_rescan(
             or attempt.id in conflicts
         ):
             continue
-        if not _range_valid_for_reconcile(
-            spans, duration, output.start_ms, output.end_ms
-        ):
+        if not _range_valid_for_reconcile(spans, duration, output.start_ms, output.end_ms):
             continue
         if output.id in used_ev_ids:
             continue
@@ -1393,9 +1381,7 @@ def reconcile_after_rescan(
     # ---- final conflict propagation ------------------------------------
     if new_demo is not None and new_demo.attempt_id in conflicts:
         new_demo = None
-    evidence_final = [
-        output for output in evidence_final if output.attempt_id not in conflicts
-    ]
+    evidence_final = [output for output in evidence_final if output.attempt_id not in conflicts]
     evidence_final = _sort_evidence(evidence_final, attempts_final)
 
     final_pairs: list[Pair] = []

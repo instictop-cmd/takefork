@@ -143,26 +143,20 @@ def _load_detector_inputs(path_text: str) -> list[CustomDetectorInput]:
     try:
         definitions = load_custom_detectors(path)
         inputs = [
-            CustomDetectorInput(
-                id=item.id, question=item.question, threshold=item.threshold
-            )
+            CustomDetectorInput(id=item.id, question=item.question, threshold=item.threshold)
             for item in definitions
         ]
         # Validates built-in overrides, duplicates and count bounds.
         custom_inputs_to_detectors(inputs)
     except DetectorConfigError as exc:
-        raise CliError(
-            f"Invalid detector file '{path_text}': {exc}", EXIT_INVALID
-        ) from None
+        raise CliError(f"Invalid detector file '{path_text}': {exc}", EXIT_INVALID) from None
     except ValidationError as exc:
         raise CliError(
             f"Invalid detector file '{path_text}': {_validation_message(exc)}",
             EXIT_INVALID,
         ) from None
     except (OSError, ValueError) as exc:
-        raise CliError(
-            f"Invalid detector file '{path_text}': {exc}", EXIT_INVALID
-        ) from None
+        raise CliError(f"Invalid detector file '{path_text}': {exc}", EXIT_INVALID) from None
     return inputs
 
 
@@ -191,9 +185,9 @@ def _format_bytes(size: Any) -> str:
         return f"{int(value)} B"
     if value < 1024 * 1024:
         return f"{value / 1024:.1f} KiB"
-    if value < 1024 ** 3:
+    if value < 1024**3:
         return f"{value / (1024 * 1024):.1f} MiB"
-    return f"{value / (1024 ** 3):.2f} GiB"
+    return f"{value / (1024**3):.2f} GiB"
 
 
 def _probe_duration(created: Any) -> int | None:
@@ -253,9 +247,7 @@ def _build_plan(
             custom_detectors=custom_detectors,
         )
     except ValidationError as exc:
-        raise CliError(
-            f"Invalid plan input: {_validation_message(exc)}", EXIT_INVALID
-        ) from None
+        raise CliError(f"Invalid plan input: {_validation_message(exc)}", EXIT_INVALID) from None
     plan = _call_service(
         lambda: service.build_plan(project_id, request),
         default_exit=EXIT_INVALID,
@@ -288,9 +280,7 @@ def _wait_for_job(service, job_id: str) -> tuple[Any, bool]:
         try:
             service.control_job(job_id, "cancel")
         except Exception as exc:  # noqa: BLE001 - best effort on cancellation
-            _io.err_line(
-                f"Warning: could not cancel cleanly: {_errors.clean_message(str(exc))}"
-            )
+            _io.err_line(f"Warning: could not cancel cleanly: {_errors.clean_message(str(exc))}")
         getter = getattr(service, "get_job", None)
         if callable(getter):
             try:
@@ -401,17 +391,13 @@ def run_analyse(
     effective_max = int(max_requests) if max_requests is not None else DEFAULT_MAX_REQUESTS
 
     included_spans = _parse_includes(include)
-    custom_detectors = (
-        _load_detector_inputs(str(detectors_path)) if detectors_path else []
-    )
+    custom_detectors = _load_detector_inputs(str(detectors_path)) if detectors_path else []
 
     service = _backend.get_service()
     key_status = _check_key(service)
 
     created = _call_service(
-        lambda: service.register_local_source(
-            source_path, project_id=project_id
-        ),
+        lambda: service.register_local_source(source_path, project_id=project_id),
         default_exit=EXIT_INVALID,
         context="Could not register recording",
     )
@@ -445,9 +431,7 @@ def run_analyse(
             "send",
         )
         if not approved:
-            raise CliError(
-                "Cancelled. No frames were sent.", EXIT_INVALID, code="cancelled"
-            )
+            raise CliError("Cancelled. No frames were sent.", EXIT_INVALID, code="cancelled")
 
     job_id = _start_job(service, registered_id, str(plan_hash))
     record, user_cancelled = _wait_for_job(service, job_id)
@@ -491,8 +475,7 @@ def run_verify_live(
         )
     if max_requests is None:
         raise CliError(
-            "verify-live requires an explicit --max-requests N (1-200). "
-            "No frames were sent.",
+            "verify-live requires an explicit --max-requests N (1-200). No frames were sent.",
             EXIT_INVALID,
         )
     if not (1 <= int(max_requests) <= 200):
@@ -568,9 +551,7 @@ def run_verify_live(
     if str(origin) == "sample_hand_labeled":
         summary["status"] = "failed"
         summary["error_code"] = "fixture_origin"
-        summary["error"] = (
-            "Refusing to present fixture-origin results as live verification."
-        )
+        summary["error"] = "Refusing to present fixture-origin results as live verification."
 
     return _report_outcome(
         summary,

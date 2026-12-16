@@ -102,9 +102,7 @@ def review(
         "--project",
         help="Project id to open (alternative to the positional PROJECT).",
     ),
-    no_open: bool = typer.Option(
-        False, "--no-open", help="Do not open a browser automatically."
-    ),
+    no_open: bool = typer.Option(False, "--no-open", help="Do not open a browser automatically."),
     port: int = typer.Option(
         0,
         "--port",
@@ -114,11 +112,7 @@ def review(
     ),
 ) -> None:
     """Start the local review server on 127.0.0.1."""
-    _exit(
-        lambda: _review.run_review(
-            project, project_option, no_open=no_open, port=port
-        )
-    )
+    _exit(lambda: _review.run_review(project, project_option, no_open=no_open, port=port))
 
 
 @app.command()
@@ -187,9 +181,7 @@ def query(
     after: str = typer.Option(
         "0", "--after", help="Post-padding around matches (e.g. 3s, 500ms, 0)."
     ),
-    output_format: str = typer.Option(
-        "table", "--format", help="Output format: json or table."
-    ),
+    output_format: str = typer.Option("table", "--format", help="Output format: json or table."),
     run_id: str | None = typer.Option(
         None, "--run-id", help="Query a specific stored run instead of the latest."
     ),
@@ -215,9 +207,7 @@ def export(
         False, "--evidence", help="Export evidence clips (requires confirmation)."
     ),
     report: bool = typer.Option(False, "--report", help="Export report.md."),
-    out: str | None = typer.Option(
-        None, "--out", help="Destination directory (required)."
-    ),
+    out: str | None = typer.Option(None, "--out", help="Destination directory (required)."),
     revision: int | None = typer.Option(
         None, "--revision", help="Export a specific review revision (must match)."
     ),
@@ -232,10 +222,7 @@ def export(
     no_manifest: bool = typer.Option(
         False,
         "--no-manifest",
-        help=(
-            "Skip manifest.json (written automatically when clips or a report are "
-            "exported)."
-        ),
+        help=("Skip manifest.json (written automatically when clips or a report are exported)."),
     ),
     json_output: bool = typer.Option(
         False, "--json", help="Print the export summary JSON to stdout."

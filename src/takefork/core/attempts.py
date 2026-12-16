@@ -215,7 +215,9 @@ def confirm_events(
     yes = [s for s in samples if s.probability is not None and policy.is_yes(s.probability)]
     if not yes:
         return []
-    no_pts = [s.pts_ms for s in samples if s.probability is not None and policy.is_no(s.probability)]
+    no_pts = [
+        s.pts_ms for s in samples if s.probability is not None and policy.is_no(s.probability)
+    ]
 
     groups: list[list[Sample]] = []
     for sample in yes:
@@ -225,7 +227,9 @@ def confirm_events(
         previous = groups[-1][-1]
         gap = sample.pts_ms - previous.pts_ms
         has_no_between = any(previous.pts_ms < np < sample.pts_ms for np in no_pts)
-        if gap <= policy.persist_confirm_ms and (gap <= policy.confirm_window_ms or not has_no_between):
+        if gap <= policy.persist_confirm_ms and (
+            gap <= policy.confirm_window_ms or not has_no_between
+        ):
             groups[-1].append(sample)
         else:
             groups.append([sample])
@@ -233,7 +237,8 @@ def confirm_events(
     events: list[ConfirmedEvent] = []
     for group in groups:
         is_user = confirmed_pts is not None and (
-            isinstance(user_confirmed, bool) and user_confirmed
+            isinstance(user_confirmed, bool)
+            and user_confirmed
             or any(s.pts_ms in confirmed_pts for s in group)
         )
         strong_single = (
@@ -261,7 +266,9 @@ def confirm_events(
                 detector=detector,
                 onset_ms=group[0].pts_ms,
                 confirmed_ms=confirmed_ms,
-                probabilities=tuple(float(s.probability) for s in group if s.probability is not None),
+                probabilities=tuple(
+                    float(s.probability) for s in group if s.probability is not None
+                ),
                 observation_ids=tuple(ids),
                 pts_list=tuple(s.pts_ms for s in group),
                 strong=any(policy.is_strong(s.probability) for s in group),
@@ -276,9 +283,7 @@ def confirm_events(
 # ---------------------------------------------------------------------------
 
 
-def included_span_containing(
-    pts_ms: int, spans: Sequence[TimeRange] | None
-) -> TimeRange | None:
+def included_span_containing(pts_ms: int, spans: Sequence[TimeRange] | None) -> TimeRange | None:
     """Return the included span containing ``pts_ms`` (inclusive at end for anchors)."""
     if spans is None:
         return None
@@ -405,7 +410,9 @@ def failure_evidence_range(
         and other.end_ms > start
     )
     if others:
-        trimmed = _subtract_other_attempts(start, end, others, attempt.anchor_ms, attempt.outcome_ms)
+        trimmed = _subtract_other_attempts(
+            start, end, others, attempt.anchor_ms, attempt.outcome_ms
+        )
         if trimmed is None:
             return None
         start, end = trimmed
@@ -450,12 +457,18 @@ def short_context_detail(
     reasons: list[str] = []
     pre = evidence_range.start_ms - (attempt.anchor_ms - policy.failure_pre_context_ms)
     post = (attempt.outcome_ms + policy.failure_post_context_ms) - evidence_range.end_ms
-    if evidence_range.start_ms > desired_start or attempt.anchor_ms - attempt.start_ms < policy.failure_pre_context_ms:
+    if (
+        evidence_range.start_ms > desired_start
+        or attempt.anchor_ms - attempt.start_ms < policy.failure_pre_context_ms
+    ):
         available_pre = max(0, attempt.anchor_ms - attempt.start_ms)
         reasons.append(
             f"pre-action context {available_pre} ms < {policy.failure_pre_context_ms} ms target"
         )
-    if evidence_range.end_ms < desired_end or attempt.end_ms - attempt.outcome_ms < policy.failure_post_context_ms:
+    if (
+        evidence_range.end_ms < desired_end
+        or attempt.end_ms - attempt.outcome_ms < policy.failure_post_context_ms
+    ):
         available_post = max(0, attempt.end_ms - attempt.outcome_ms)
         reasons.append(
             f"post-outcome context {available_post} ms < {policy.failure_post_context_ms} ms target"
@@ -702,9 +715,7 @@ def derive_attempts(
             samples = [
                 sample
                 for sample in samples
-                if not any(
-                    start <= sample.pts_ms <= end for start, end in reset_intervals
-                )
+                if not any(start <= sample.pts_ms <= end for start, end in reset_intervals)
             ]
         confirmed_pts = user_pts.get(detector)
         user_arg: bool | Iterable[int] = confirmed_pts if confirmed_pts else False
@@ -754,7 +765,9 @@ def derive_attempts(
 
     def span_for(pts_ms: int) -> TimeRange:
         if not effective_spans:
-            return TimeRange(start_ms=max(0, min(pts_ms, max(0, duration_ms - 1))), end_ms=max(1, duration_ms))
+            return TimeRange(
+                start_ms=max(0, min(pts_ms, max(0, duration_ms - 1))), end_ms=max(1, duration_ms)
+            )
         found = included_span_containing(pts_ms, effective_spans)
         if found is not None:
             return found
@@ -815,12 +828,20 @@ def derive_attempts(
             else:
                 review_reasons.append("No confirmed outcome observed")
         if draft.terminal == "conflict":
-            review_reasons = list(dict.fromkeys(review_reasons + ["Conflicting success and error observations"]))
+            review_reasons = list(
+                dict.fromkeys(review_reasons + ["Conflicting success and error observations"])
+            )
         elif outcome is not Outcome.UNKNOWN and anchor_ms is None:
-            review_reasons = list(dict.fromkeys(review_reasons + ["Outcome observed without a reliable action anchor"]))
+            review_reasons = list(
+                dict.fromkeys(
+                    review_reasons + ["Outcome observed without a reliable action anchor"]
+                )
+            )
         if draft.extra_actions:
             review_reasons = list(
-                dict.fromkeys(review_reasons + ["Multiple action anchors observed during one attempt"])
+                dict.fromkeys(
+                    review_reasons + ["Multiple action anchors observed during one attempt"]
+                )
             )
 
         # Clamp anchor/outcome into [start, end] (they were observed inside).
@@ -888,10 +909,16 @@ def derive_attempts(
                 span = span_for(start)
                 if span.start_ms >= span.end_ms:
                     continue
-                current = _Draft(start_ms=start, span=span, start_event=event, last_activity_ms=pts_ms)
+                current = _Draft(
+                    start_ms=start, span=span, start_event=event, last_activity_ms=pts_ms
+                )
                 current.add_obs_ids(event)
             elif current.terminal is not None:
-                reference = current.outcome_ms if current.outcome_ms is not None else current.last_activity_ms
+                reference = (
+                    current.outcome_ms
+                    if current.outcome_ms is not None
+                    else current.last_activity_ms
+                )
                 if pts_ms - reference > policy.success_hold_min_ms:
                     end = min(planned_end(current), pts_ms)
                     finalize_current(end, reason="new task start after terminal")
@@ -977,9 +1004,7 @@ def derive_attempts(
                 current.terminal = "conflict"
                 current.outcome_event = None
                 current.outcome_ms = None
-                current.conflict_last_ms = max(
-                    current.conflict_last_ms or 0, event.last_ms, pts_ms
-                )
+                current.conflict_last_ms = max(current.conflict_last_ms or 0, event.last_ms, pts_ms)
                 current.review_reasons.append("Conflicting success and error observations")
                 current.add_obs_ids(event)
                 continue
@@ -1015,7 +1040,11 @@ def derive_attempts(
         update: dict[str, Any] = {}
         if attempt.task_tag is None:
             update["task_tag"] = _task_tag_for(attempt, task_tag, task_tag_spans)
-        if attempt.outcome is Outcome.ERROR and attempt.anchor_ms is not None and attempt.outcome_ms is not None:
+        if (
+            attempt.outcome is Outcome.ERROR
+            and attempt.anchor_ms is not None
+            and attempt.outcome_ms is not None
+        ):
             ev_range = failure_evidence_range(
                 attempt,
                 other_attempts=attempts,

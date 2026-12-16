@@ -1,0 +1,2276 @@
+{
+  "schema_version": 1,
+  "origin": "sample_hand_labeled",
+  "run_id": "sample-fixture",
+  "notes": "Hand-labeled fixture scores for offline replay; no model was called.",
+  "observations": [
+    {
+      "id": "obs-0001",
+      "run_id": "sample-fixture",
+      "pts_ms": 0,
+      "question_id": "task_start",
+      "probability": 0.97,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0002",
+      "run_id": "sample-fixture",
+      "pts_ms": 0,
+      "question_id": "action",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0003",
+      "run_id": "sample-fixture",
+      "pts_ms": 0,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0004",
+      "run_id": "sample-fixture",
+      "pts_ms": 0,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0005",
+      "run_id": "sample-fixture",
+      "pts_ms": 0,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0006",
+      "run_id": "sample-fixture",
+      "pts_ms": 0,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0007",
+      "run_id": "sample-fixture",
+      "pts_ms": 0,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0008",
+      "run_id": "sample-fixture",
+      "pts_ms": 1000,
+      "question_id": "task_start",
+      "probability": 0.97,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0009",
+      "run_id": "sample-fixture",
+      "pts_ms": 1000,
+      "question_id": "action",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0010",
+      "run_id": "sample-fixture",
+      "pts_ms": 1000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0011",
+      "run_id": "sample-fixture",
+      "pts_ms": 1000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0012",
+      "run_id": "sample-fixture",
+      "pts_ms": 1000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0013",
+      "run_id": "sample-fixture",
+      "pts_ms": 1000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0014",
+      "run_id": "sample-fixture",
+      "pts_ms": 1000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0015",
+      "run_id": "sample-fixture",
+      "pts_ms": 2000,
+      "question_id": "task_start",
+      "probability": 0.95,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0016",
+      "run_id": "sample-fixture",
+      "pts_ms": 2000,
+      "question_id": "action",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0017",
+      "run_id": "sample-fixture",
+      "pts_ms": 2000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0018",
+      "run_id": "sample-fixture",
+      "pts_ms": 2000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0019",
+      "run_id": "sample-fixture",
+      "pts_ms": 2000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0020",
+      "run_id": "sample-fixture",
+      "pts_ms": 2000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0021",
+      "run_id": "sample-fixture",
+      "pts_ms": 2000,
+      "question_id": "clear",
+      "probability": 0.95,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0022",
+      "run_id": "sample-fixture",
+      "pts_ms": 3000,
+      "question_id": "task_start",
+      "probability": 0.94,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0023",
+      "run_id": "sample-fixture",
+      "pts_ms": 3000,
+      "question_id": "action",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0024",
+      "run_id": "sample-fixture",
+      "pts_ms": 3000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0025",
+      "run_id": "sample-fixture",
+      "pts_ms": 3000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0026",
+      "run_id": "sample-fixture",
+      "pts_ms": 3000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0027",
+      "run_id": "sample-fixture",
+      "pts_ms": 3000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0028",
+      "run_id": "sample-fixture",
+      "pts_ms": 3000,
+      "question_id": "clear",
+      "probability": 0.95,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0029",
+      "run_id": "sample-fixture",
+      "pts_ms": 4000,
+      "question_id": "task_start",
+      "probability": 0.94,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0030",
+      "run_id": "sample-fixture",
+      "pts_ms": 4000,
+      "question_id": "action",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0031",
+      "run_id": "sample-fixture",
+      "pts_ms": 4000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0032",
+      "run_id": "sample-fixture",
+      "pts_ms": 4000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0033",
+      "run_id": "sample-fixture",
+      "pts_ms": 4000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0034",
+      "run_id": "sample-fixture",
+      "pts_ms": 4000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0035",
+      "run_id": "sample-fixture",
+      "pts_ms": 4000,
+      "question_id": "clear",
+      "probability": 0.95,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0036",
+      "run_id": "sample-fixture",
+      "pts_ms": 5000,
+      "question_id": "task_start",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0037",
+      "run_id": "sample-fixture",
+      "pts_ms": 5000,
+      "question_id": "action",
+      "probability": 0.05,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0038",
+      "run_id": "sample-fixture",
+      "pts_ms": 5000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0039",
+      "run_id": "sample-fixture",
+      "pts_ms": 5000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0040",
+      "run_id": "sample-fixture",
+      "pts_ms": 5000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0041",
+      "run_id": "sample-fixture",
+      "pts_ms": 5000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0042",
+      "run_id": "sample-fixture",
+      "pts_ms": 5000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0043",
+      "run_id": "sample-fixture",
+      "pts_ms": 6000,
+      "question_id": "task_start",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0044",
+      "run_id": "sample-fixture",
+      "pts_ms": 6000,
+      "question_id": "action",
+      "probability": 0.06,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0045",
+      "run_id": "sample-fixture",
+      "pts_ms": 6000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0046",
+      "run_id": "sample-fixture",
+      "pts_ms": 6000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0047",
+      "run_id": "sample-fixture",
+      "pts_ms": 6000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0048",
+      "run_id": "sample-fixture",
+      "pts_ms": 6000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0049",
+      "run_id": "sample-fixture",
+      "pts_ms": 6000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0050",
+      "run_id": "sample-fixture",
+      "pts_ms": 7000,
+      "question_id": "task_start",
+      "probability": 0.95,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0051",
+      "run_id": "sample-fixture",
+      "pts_ms": 7000,
+      "question_id": "action",
+      "probability": 0.12,
+      "confidence": 0.88,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0052",
+      "run_id": "sample-fixture",
+      "pts_ms": 7000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0053",
+      "run_id": "sample-fixture",
+      "pts_ms": 7000,
+      "question_id": "error",
+      "probability": 0.05,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0054",
+      "run_id": "sample-fixture",
+      "pts_ms": 7000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0055",
+      "run_id": "sample-fixture",
+      "pts_ms": 7000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0056",
+      "run_id": "sample-fixture",
+      "pts_ms": 7000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0057",
+      "run_id": "sample-fixture",
+      "pts_ms": 8000,
+      "question_id": "task_start",
+      "probability": 0.35,
+      "confidence": 0.84,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0058",
+      "run_id": "sample-fixture",
+      "pts_ms": 8000,
+      "question_id": "action",
+      "probability": 0.96,
+      "confidence": 0.95,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0059",
+      "run_id": "sample-fixture",
+      "pts_ms": 8000,
+      "question_id": "waiting",
+      "probability": 0.18,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0060",
+      "run_id": "sample-fixture",
+      "pts_ms": 8000,
+      "question_id": "error",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0061",
+      "run_id": "sample-fixture",
+      "pts_ms": 8000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0062",
+      "run_id": "sample-fixture",
+      "pts_ms": 8000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0063",
+      "run_id": "sample-fixture",
+      "pts_ms": 8000,
+      "question_id": "clear",
+      "probability": 0.9,
+      "confidence": 0.93,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0064",
+      "run_id": "sample-fixture",
+      "pts_ms": 9000,
+      "question_id": "task_start",
+      "probability": 0.05,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0065",
+      "run_id": "sample-fixture",
+      "pts_ms": 9000,
+      "question_id": "action",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0066",
+      "run_id": "sample-fixture",
+      "pts_ms": 9000,
+      "question_id": "waiting",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0067",
+      "run_id": "sample-fixture",
+      "pts_ms": 9000,
+      "question_id": "error",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0068",
+      "run_id": "sample-fixture",
+      "pts_ms": 9000,
+      "question_id": "success",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0069",
+      "run_id": "sample-fixture",
+      "pts_ms": 9000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0070",
+      "run_id": "sample-fixture",
+      "pts_ms": 9000,
+      "question_id": "clear",
+      "probability": 0.92,
+      "confidence": 0.94,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0071",
+      "run_id": "sample-fixture",
+      "pts_ms": 10000,
+      "question_id": "task_start",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0072",
+      "run_id": "sample-fixture",
+      "pts_ms": 10000,
+      "question_id": "action",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0073",
+      "run_id": "sample-fixture",
+      "pts_ms": 10000,
+      "question_id": "waiting",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0074",
+      "run_id": "sample-fixture",
+      "pts_ms": 10000,
+      "question_id": "error",
+      "probability": 0.98,
+      "confidence": 0.98,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0075",
+      "run_id": "sample-fixture",
+      "pts_ms": 10000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0076",
+      "run_id": "sample-fixture",
+      "pts_ms": 10000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0077",
+      "run_id": "sample-fixture",
+      "pts_ms": 10000,
+      "question_id": "clear",
+      "probability": 0.97,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0078",
+      "run_id": "sample-fixture",
+      "pts_ms": 11000,
+      "question_id": "task_start",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0079",
+      "run_id": "sample-fixture",
+      "pts_ms": 11000,
+      "question_id": "action",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0080",
+      "run_id": "sample-fixture",
+      "pts_ms": 11000,
+      "question_id": "waiting",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0081",
+      "run_id": "sample-fixture",
+      "pts_ms": 11000,
+      "question_id": "error",
+      "probability": 0.97,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0082",
+      "run_id": "sample-fixture",
+      "pts_ms": 11000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0083",
+      "run_id": "sample-fixture",
+      "pts_ms": 11000,
+      "question_id": "reset",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0084",
+      "run_id": "sample-fixture",
+      "pts_ms": 11000,
+      "question_id": "clear",
+      "probability": 0.97,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0085",
+      "run_id": "sample-fixture",
+      "pts_ms": 12000,
+      "question_id": "task_start",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0086",
+      "run_id": "sample-fixture",
+      "pts_ms": 12000,
+      "question_id": "action",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0087",
+      "run_id": "sample-fixture",
+      "pts_ms": 12000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0088",
+      "run_id": "sample-fixture",
+      "pts_ms": 12000,
+      "question_id": "error",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0089",
+      "run_id": "sample-fixture",
+      "pts_ms": 12000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0090",
+      "run_id": "sample-fixture",
+      "pts_ms": 12000,
+      "question_id": "reset",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0091",
+      "run_id": "sample-fixture",
+      "pts_ms": 12000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0092",
+      "run_id": "sample-fixture",
+      "pts_ms": 13000,
+      "question_id": "task_start",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0093",
+      "run_id": "sample-fixture",
+      "pts_ms": 13000,
+      "question_id": "action",
+      "probability": 0.05,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0094",
+      "run_id": "sample-fixture",
+      "pts_ms": 13000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0095",
+      "run_id": "sample-fixture",
+      "pts_ms": 13000,
+      "question_id": "error",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0096",
+      "run_id": "sample-fixture",
+      "pts_ms": 13000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0097",
+      "run_id": "sample-fixture",
+      "pts_ms": 13000,
+      "question_id": "reset",
+      "probability": 0.08,
+      "confidence": 0.92,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0098",
+      "run_id": "sample-fixture",
+      "pts_ms": 13000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0099",
+      "run_id": "sample-fixture",
+      "pts_ms": 14000,
+      "question_id": "task_start",
+      "probability": 0.97,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0100",
+      "run_id": "sample-fixture",
+      "pts_ms": 14000,
+      "question_id": "action",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0101",
+      "run_id": "sample-fixture",
+      "pts_ms": 14000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0102",
+      "run_id": "sample-fixture",
+      "pts_ms": 14000,
+      "question_id": "error",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0103",
+      "run_id": "sample-fixture",
+      "pts_ms": 14000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0104",
+      "run_id": "sample-fixture",
+      "pts_ms": 14000,
+      "question_id": "reset",
+      "probability": 0.95,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0105",
+      "run_id": "sample-fixture",
+      "pts_ms": 14000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0106",
+      "run_id": "sample-fixture",
+      "pts_ms": 15000,
+      "question_id": "task_start",
+      "probability": 0.97,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0107",
+      "run_id": "sample-fixture",
+      "pts_ms": 15000,
+      "question_id": "action",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0108",
+      "run_id": "sample-fixture",
+      "pts_ms": 15000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0109",
+      "run_id": "sample-fixture",
+      "pts_ms": 15000,
+      "question_id": "error",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0110",
+      "run_id": "sample-fixture",
+      "pts_ms": 15000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0111",
+      "run_id": "sample-fixture",
+      "pts_ms": 15000,
+      "question_id": "reset",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0112",
+      "run_id": "sample-fixture",
+      "pts_ms": 15000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0113",
+      "run_id": "sample-fixture",
+      "pts_ms": 16000,
+      "question_id": "task_start",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0114",
+      "run_id": "sample-fixture",
+      "pts_ms": 16000,
+      "question_id": "action",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0115",
+      "run_id": "sample-fixture",
+      "pts_ms": 16000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0116",
+      "run_id": "sample-fixture",
+      "pts_ms": 16000,
+      "question_id": "error",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0117",
+      "run_id": "sample-fixture",
+      "pts_ms": 16000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0118",
+      "run_id": "sample-fixture",
+      "pts_ms": 16000,
+      "question_id": "reset",
+      "probability": 0.95,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0119",
+      "run_id": "sample-fixture",
+      "pts_ms": 16000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0120",
+      "run_id": "sample-fixture",
+      "pts_ms": 17000,
+      "question_id": "task_start",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0121",
+      "run_id": "sample-fixture",
+      "pts_ms": 17000,
+      "question_id": "action",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0122",
+      "run_id": "sample-fixture",
+      "pts_ms": 17000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0123",
+      "run_id": "sample-fixture",
+      "pts_ms": 17000,
+      "question_id": "error",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0124",
+      "run_id": "sample-fixture",
+      "pts_ms": 17000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0125",
+      "run_id": "sample-fixture",
+      "pts_ms": 17000,
+      "question_id": "reset",
+      "probability": 0.92,
+      "confidence": 0.93,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0126",
+      "run_id": "sample-fixture",
+      "pts_ms": 17000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0127",
+      "run_id": "sample-fixture",
+      "pts_ms": 18000,
+      "question_id": "task_start",
+      "probability": 0.96,
+      "confidence": 0.95,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0128",
+      "run_id": "sample-fixture",
+      "pts_ms": 18000,
+      "question_id": "action",
+      "probability": 0.06,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0129",
+      "run_id": "sample-fixture",
+      "pts_ms": 18000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0130",
+      "run_id": "sample-fixture",
+      "pts_ms": 18000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0131",
+      "run_id": "sample-fixture",
+      "pts_ms": 18000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0132",
+      "run_id": "sample-fixture",
+      "pts_ms": 18000,
+      "question_id": "reset",
+      "probability": 0.15,
+      "confidence": 0.86,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0133",
+      "run_id": "sample-fixture",
+      "pts_ms": 18000,
+      "question_id": "clear",
+      "probability": 0.95,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0134",
+      "run_id": "sample-fixture",
+      "pts_ms": 19000,
+      "question_id": "task_start",
+      "probability": 0.94,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0135",
+      "run_id": "sample-fixture",
+      "pts_ms": 19000,
+      "question_id": "action",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0136",
+      "run_id": "sample-fixture",
+      "pts_ms": 19000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0137",
+      "run_id": "sample-fixture",
+      "pts_ms": 19000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0138",
+      "run_id": "sample-fixture",
+      "pts_ms": 19000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0139",
+      "run_id": "sample-fixture",
+      "pts_ms": 19000,
+      "question_id": "reset",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0140",
+      "run_id": "sample-fixture",
+      "pts_ms": 19000,
+      "question_id": "clear",
+      "probability": 0.95,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0141",
+      "run_id": "sample-fixture",
+      "pts_ms": 20000,
+      "question_id": "task_start",
+      "probability": 0.93,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0142",
+      "run_id": "sample-fixture",
+      "pts_ms": 20000,
+      "question_id": "action",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0143",
+      "run_id": "sample-fixture",
+      "pts_ms": 20000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0144",
+      "run_id": "sample-fixture",
+      "pts_ms": 20000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0145",
+      "run_id": "sample-fixture",
+      "pts_ms": 20000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0146",
+      "run_id": "sample-fixture",
+      "pts_ms": 20000,
+      "question_id": "reset",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0147",
+      "run_id": "sample-fixture",
+      "pts_ms": 20000,
+      "question_id": "clear",
+      "probability": 0.95,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0148",
+      "run_id": "sample-fixture",
+      "pts_ms": 21000,
+      "question_id": "task_start",
+      "probability": 0.95,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0149",
+      "run_id": "sample-fixture",
+      "pts_ms": 21000,
+      "question_id": "action",
+      "probability": 0.05,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0150",
+      "run_id": "sample-fixture",
+      "pts_ms": 21000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0151",
+      "run_id": "sample-fixture",
+      "pts_ms": 21000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0152",
+      "run_id": "sample-fixture",
+      "pts_ms": 21000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0153",
+      "run_id": "sample-fixture",
+      "pts_ms": 21000,
+      "question_id": "reset",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0154",
+      "run_id": "sample-fixture",
+      "pts_ms": 21000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0155",
+      "run_id": "sample-fixture",
+      "pts_ms": 22000,
+      "question_id": "task_start",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0156",
+      "run_id": "sample-fixture",
+      "pts_ms": 22000,
+      "question_id": "action",
+      "probability": 0.05,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0157",
+      "run_id": "sample-fixture",
+      "pts_ms": 22000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0158",
+      "run_id": "sample-fixture",
+      "pts_ms": 22000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0159",
+      "run_id": "sample-fixture",
+      "pts_ms": 22000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0160",
+      "run_id": "sample-fixture",
+      "pts_ms": 22000,
+      "question_id": "reset",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0161",
+      "run_id": "sample-fixture",
+      "pts_ms": 22000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0162",
+      "run_id": "sample-fixture",
+      "pts_ms": 23000,
+      "question_id": "task_start",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0163",
+      "run_id": "sample-fixture",
+      "pts_ms": 23000,
+      "question_id": "action",
+      "probability": 0.07,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0164",
+      "run_id": "sample-fixture",
+      "pts_ms": 23000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0165",
+      "run_id": "sample-fixture",
+      "pts_ms": 23000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0166",
+      "run_id": "sample-fixture",
+      "pts_ms": 23000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0167",
+      "run_id": "sample-fixture",
+      "pts_ms": 23000,
+      "question_id": "reset",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0168",
+      "run_id": "sample-fixture",
+      "pts_ms": 23000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0169",
+      "run_id": "sample-fixture",
+      "pts_ms": 24000,
+      "question_id": "task_start",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0170",
+      "run_id": "sample-fixture",
+      "pts_ms": 24000,
+      "question_id": "action",
+      "probability": 0.1,
+      "confidence": 0.9,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0171",
+      "run_id": "sample-fixture",
+      "pts_ms": 24000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0172",
+      "run_id": "sample-fixture",
+      "pts_ms": 24000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0173",
+      "run_id": "sample-fixture",
+      "pts_ms": 24000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0174",
+      "run_id": "sample-fixture",
+      "pts_ms": 24000,
+      "question_id": "reset",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0175",
+      "run_id": "sample-fixture",
+      "pts_ms": 24000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0176",
+      "run_id": "sample-fixture",
+      "pts_ms": 25000,
+      "question_id": "task_start",
+      "probability": 0.95,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0177",
+      "run_id": "sample-fixture",
+      "pts_ms": 25000,
+      "question_id": "action",
+      "probability": 0.12,
+      "confidence": 0.88,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0178",
+      "run_id": "sample-fixture",
+      "pts_ms": 25000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0179",
+      "run_id": "sample-fixture",
+      "pts_ms": 25000,
+      "question_id": "error",
+      "probability": 0.05,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0180",
+      "run_id": "sample-fixture",
+      "pts_ms": 25000,
+      "question_id": "success",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0181",
+      "run_id": "sample-fixture",
+      "pts_ms": 25000,
+      "question_id": "reset",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0182",
+      "run_id": "sample-fixture",
+      "pts_ms": 25000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0183",
+      "run_id": "sample-fixture",
+      "pts_ms": 26000,
+      "question_id": "task_start",
+      "probability": 0.35,
+      "confidence": 0.84,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0184",
+      "run_id": "sample-fixture",
+      "pts_ms": 26000,
+      "question_id": "action",
+      "probability": 0.96,
+      "confidence": 0.95,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0185",
+      "run_id": "sample-fixture",
+      "pts_ms": 26000,
+      "question_id": "waiting",
+      "probability": 0.18,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0186",
+      "run_id": "sample-fixture",
+      "pts_ms": 26000,
+      "question_id": "error",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0187",
+      "run_id": "sample-fixture",
+      "pts_ms": 26000,
+      "question_id": "success",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0188",
+      "run_id": "sample-fixture",
+      "pts_ms": 26000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0189",
+      "run_id": "sample-fixture",
+      "pts_ms": 26000,
+      "question_id": "clear",
+      "probability": 0.9,
+      "confidence": 0.93,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0190",
+      "run_id": "sample-fixture",
+      "pts_ms": 27000,
+      "question_id": "task_start",
+      "probability": 0.05,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0191",
+      "run_id": "sample-fixture",
+      "pts_ms": 27000,
+      "question_id": "action",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0192",
+      "run_id": "sample-fixture",
+      "pts_ms": 27000,
+      "question_id": "waiting",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0193",
+      "run_id": "sample-fixture",
+      "pts_ms": 27000,
+      "question_id": "error",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0194",
+      "run_id": "sample-fixture",
+      "pts_ms": 27000,
+      "question_id": "success",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0195",
+      "run_id": "sample-fixture",
+      "pts_ms": 27000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0196",
+      "run_id": "sample-fixture",
+      "pts_ms": 27000,
+      "question_id": "clear",
+      "probability": 0.92,
+      "confidence": 0.94,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0197",
+      "run_id": "sample-fixture",
+      "pts_ms": 28000,
+      "question_id": "task_start",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0198",
+      "run_id": "sample-fixture",
+      "pts_ms": 28000,
+      "question_id": "action",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0199",
+      "run_id": "sample-fixture",
+      "pts_ms": 28000,
+      "question_id": "waiting",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0200",
+      "run_id": "sample-fixture",
+      "pts_ms": 28000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0201",
+      "run_id": "sample-fixture",
+      "pts_ms": 28000,
+      "question_id": "success",
+      "probability": 0.98,
+      "confidence": 0.98,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0202",
+      "run_id": "sample-fixture",
+      "pts_ms": 28000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0203",
+      "run_id": "sample-fixture",
+      "pts_ms": 28000,
+      "question_id": "clear",
+      "probability": 0.98,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0204",
+      "run_id": "sample-fixture",
+      "pts_ms": 29000,
+      "question_id": "task_start",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0205",
+      "run_id": "sample-fixture",
+      "pts_ms": 29000,
+      "question_id": "action",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0206",
+      "run_id": "sample-fixture",
+      "pts_ms": 29000,
+      "question_id": "waiting",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0207",
+      "run_id": "sample-fixture",
+      "pts_ms": 29000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0208",
+      "run_id": "sample-fixture",
+      "pts_ms": 29000,
+      "question_id": "success",
+      "probability": 0.97,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0209",
+      "run_id": "sample-fixture",
+      "pts_ms": 29000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0210",
+      "run_id": "sample-fixture",
+      "pts_ms": 29000,
+      "question_id": "clear",
+      "probability": 0.97,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0211",
+      "run_id": "sample-fixture",
+      "pts_ms": 30000,
+      "question_id": "task_start",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0212",
+      "run_id": "sample-fixture",
+      "pts_ms": 30000,
+      "question_id": "action",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0213",
+      "run_id": "sample-fixture",
+      "pts_ms": 30000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0214",
+      "run_id": "sample-fixture",
+      "pts_ms": 30000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0215",
+      "run_id": "sample-fixture",
+      "pts_ms": 30000,
+      "question_id": "success",
+      "probability": 0.97,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0216",
+      "run_id": "sample-fixture",
+      "pts_ms": 30000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0217",
+      "run_id": "sample-fixture",
+      "pts_ms": 30000,
+      "question_id": "clear",
+      "probability": 0.97,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0218",
+      "run_id": "sample-fixture",
+      "pts_ms": 31000,
+      "question_id": "task_start",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0219",
+      "run_id": "sample-fixture",
+      "pts_ms": 31000,
+      "question_id": "action",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0220",
+      "run_id": "sample-fixture",
+      "pts_ms": 31000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0221",
+      "run_id": "sample-fixture",
+      "pts_ms": 31000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0222",
+      "run_id": "sample-fixture",
+      "pts_ms": 31000,
+      "question_id": "success",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0223",
+      "run_id": "sample-fixture",
+      "pts_ms": 31000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0224",
+      "run_id": "sample-fixture",
+      "pts_ms": 31000,
+      "question_id": "clear",
+      "probability": 0.96,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0225",
+      "run_id": "sample-fixture",
+      "pts_ms": 32000,
+      "question_id": "task_start",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0226",
+      "run_id": "sample-fixture",
+      "pts_ms": 32000,
+      "question_id": "action",
+      "probability": 0.04,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0227",
+      "run_id": "sample-fixture",
+      "pts_ms": 32000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0228",
+      "run_id": "sample-fixture",
+      "pts_ms": 32000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0229",
+      "run_id": "sample-fixture",
+      "pts_ms": 32000,
+      "question_id": "success",
+      "probability": 0.94,
+      "confidence": 0.94,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0230",
+      "run_id": "sample-fixture",
+      "pts_ms": 32000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0231",
+      "run_id": "sample-fixture",
+      "pts_ms": 32000,
+      "question_id": "clear",
+      "probability": 0.94,
+      "confidence": 0.94,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0232",
+      "run_id": "sample-fixture",
+      "pts_ms": 33000,
+      "question_id": "task_start",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0233",
+      "run_id": "sample-fixture",
+      "pts_ms": 33000,
+      "question_id": "action",
+      "probability": 0.05,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0234",
+      "run_id": "sample-fixture",
+      "pts_ms": 33000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0235",
+      "run_id": "sample-fixture",
+      "pts_ms": 33000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0236",
+      "run_id": "sample-fixture",
+      "pts_ms": 33000,
+      "question_id": "success",
+      "probability": 0.93,
+      "confidence": 0.94,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0237",
+      "run_id": "sample-fixture",
+      "pts_ms": 33000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0238",
+      "run_id": "sample-fixture",
+      "pts_ms": 33000,
+      "question_id": "clear",
+      "probability": 0.93,
+      "confidence": 0.94,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0239",
+      "run_id": "sample-fixture",
+      "pts_ms": 34000,
+      "question_id": "task_start",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0240",
+      "run_id": "sample-fixture",
+      "pts_ms": 34000,
+      "question_id": "action",
+      "probability": 0.06,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0241",
+      "run_id": "sample-fixture",
+      "pts_ms": 34000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0242",
+      "run_id": "sample-fixture",
+      "pts_ms": 34000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0243",
+      "run_id": "sample-fixture",
+      "pts_ms": 34000,
+      "question_id": "success",
+      "probability": 0.93,
+      "confidence": 0.94,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0244",
+      "run_id": "sample-fixture",
+      "pts_ms": 34000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0245",
+      "run_id": "sample-fixture",
+      "pts_ms": 34000,
+      "question_id": "clear",
+      "probability": 0.93,
+      "confidence": 0.94,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0246",
+      "run_id": "sample-fixture",
+      "pts_ms": 35000,
+      "question_id": "task_start",
+      "probability": 0.03,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0247",
+      "run_id": "sample-fixture",
+      "pts_ms": 35000,
+      "question_id": "action",
+      "probability": 0.07,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0248",
+      "run_id": "sample-fixture",
+      "pts_ms": 35000,
+      "question_id": "waiting",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0249",
+      "run_id": "sample-fixture",
+      "pts_ms": 35000,
+      "question_id": "error",
+      "probability": 0.01,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0250",
+      "run_id": "sample-fixture",
+      "pts_ms": 35000,
+      "question_id": "success",
+      "probability": 0.92,
+      "confidence": 0.94,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0251",
+      "run_id": "sample-fixture",
+      "pts_ms": 35000,
+      "question_id": "reset",
+      "probability": 0.02,
+      "confidence": 0.97,
+      "origin": "sample_hand_labeled"
+    },
+    {
+      "id": "obs-0252",
+      "run_id": "sample-fixture",
+      "pts_ms": 35000,
+      "question_id": "clear",
+      "probability": 0.92,
+      "confidence": 0.94,
+      "origin": "sample_hand_labeled"
+    }
+  ]
+}

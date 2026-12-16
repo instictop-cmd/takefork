@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 from _util import make_web_dir
 
 from takefork.api.server import create_app
-from takefork.service import TakeForkService
 
 
 def test_health_is_unauthenticated_and_minimal(harness):
@@ -22,7 +20,6 @@ def test_health_is_unauthenticated_and_minimal(harness):
 def test_host_and_origin_validation(harness):
     c = harness.client
     h = harness.headers
-    base = harness.base_url
     # Wrong host name / wrong port / malformed host
     assert c.get("/v1/health", headers={"host": "evil.example"}).status_code == 403
     assert c.get("/v1/health", headers={"host": f"127.0.0.1:{harness.port + 1}"}).status_code == 403
@@ -40,7 +37,9 @@ def test_host_and_origin_validation(harness):
     )
     assert other_port.status_code == 403
     assert c.get("/v1/projects", headers={**h, "origin": "null"}).status_code == 403
-    assert c.get("/v1/projects", headers={**h, "origin": "https://127.0.0.1:8765"}).status_code == 403
+    assert (
+        c.get("/v1/projects", headers={**h, "origin": "https://127.0.0.1:8765"}).status_code == 403
+    )
     # Same-origin localhost/127.0.0.1 accepted
     ok = c.get(
         "/v1/projects",
@@ -60,7 +59,6 @@ def test_host_and_origin_validation(harness):
 
 
 def test_token_auth_cookie_and_header_flows(harness):
-    c = harness.client
     h = harness.headers
     # Fresh client without the SPA cookie
     from fastapi.testclient import TestClient
@@ -82,9 +80,7 @@ def test_token_auth_cookie_and_header_flows(harness):
         # Mutating request with cookie but no header is rejected (CSRF guard)
         cookie_only = raw.post("/v1/sample/load", json={})
         assert cookie_only.status_code == 401
-        wrong_header = raw.post(
-            "/v1/sample/load", json={}, headers={"X-TakeFork-Token": "nope"}
-        )
+        wrong_header = raw.post("/v1/sample/load", json={}, headers={"X-TakeFork-Token": "nope"})
         assert wrong_header.status_code == 401
         # Mutating request with a matching header works even without cookie
         no_cookie = TestClient(harness.app, base_url=harness.base_url)
@@ -100,7 +96,6 @@ def test_token_auth_cookie_and_header_flows(harness):
 
 
 def test_ui_index_injects_token_and_sets_strict_cookie(harness):
-    c = harness.client
     # Use a fresh client so we can inspect the Set-Cookie header directly.
     from fastapi.testclient import TestClient
 
@@ -140,9 +135,7 @@ def test_static_assets_require_cookie_and_are_cached(harness):
     fresh = TestClient(harness.app, base_url=harness.base_url)
     try:
         assert fresh.get("/assets/index-abc12345.js").status_code == 401
-        assert (
-            fresh.get("/assets/index-abc12345.js", headers=harness.headers).status_code == 200
-        )
+        assert fresh.get("/assets/index-abc12345.js", headers=harness.headers).status_code == 200
         # Loading the shell sets the cookie for <script>/<img>/<video> requests
         assert fresh.get("/").status_code == 200
         js = fresh.get("/assets/index-abc12345.js")

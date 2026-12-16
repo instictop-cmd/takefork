@@ -30,7 +30,15 @@ def test_doctor_exit_zero_when_required_pass(cli, monkeypatch):
     result = cli(["doctor"])
     assert result.exit_code == EXIT_OK
     out = result.stdout
-    for word in ("PASS", "INFO", "Python", "FFmpeg", "OpenCV", "Review UI", "All required checks passed"):
+    for word in (
+        "PASS",
+        "INFO",
+        "Python",
+        "FFmpeg",
+        "OpenCV",
+        "Review UI",
+        "All required checks passed",
+    ):
         assert word in out
     assert result.stderr == ""
 

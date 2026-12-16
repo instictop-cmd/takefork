@@ -54,9 +54,7 @@ def make_verify_review(project_id="live-verify", *, status="complete", unscanned
     )
 
 
-def test_verify_live_requires_allow_send_and_explicit_max_requests(
-    cli, monkeypatch, recording
-):
+def test_verify_live_requires_allow_send_and_explicit_max_requests(cli, monkeypatch, recording):
     def fail():
         raise AssertionError("service must not be constructed")
 
@@ -80,11 +78,7 @@ def test_verify_live_invalid_max_requests_and_blank_text(cli, monkeypatch, recor
 
     monkeypatch.setattr(_backend, "get_service", fail)
     for bad in ("0", "201", "-3", "abc"):
-        result = cli(
-            verify_args(
-                recording, "--allow-send", "--max-requests", bad
-            )
-        )
+        result = cli(verify_args(recording, "--allow-send", "--max-requests", bad))
         assert result.exit_code == EXIT_INVALID
         assert result.stdout == ""
     result = cli(
@@ -113,32 +107,20 @@ def test_verify_live_invalid_max_requests_and_blank_text(cli, monkeypatch, recor
     assert "--success" in result.stderr
 
 
-def test_verify_live_missing_recording_exits_two_before_service(
-    cli, monkeypatch, tmp_path
-):
+def test_verify_live_missing_recording_exits_two_before_service(cli, monkeypatch, tmp_path):
     def fail():
         raise AssertionError("service must not be constructed")
 
     monkeypatch.setattr(_backend, "get_service", fail)
-    result = cli(
-        verify_args(
-            tmp_path / "absent.mp4", "--allow-send", "--max-requests", "5"
-        )
-    )
+    result = cli(verify_args(tmp_path / "absent.mp4", "--allow-send", "--max-requests", "5"))
     assert result.exit_code == EXIT_INVALID
     assert "Recording not found" in result.stderr
     assert result.stdout == ""
 
 
-def test_verify_live_no_key_exits_three_before_register_or_send(
-    cli, monkeypatch, recording
-):
-    service = use_service(
-        monkeypatch, FakeLiveService(key_available=False)
-    )
-    result = cli(
-        verify_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+def test_verify_live_no_key_exits_three_before_register_or_send(cli, monkeypatch, recording):
+    service = use_service(monkeypatch, FakeLiveService(key_available=False))
+    result = cli(verify_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_UNAVAILABLE
     assert result.stdout == ""
     assert "GEMINI_API_KEY" in result.stderr
@@ -148,9 +130,7 @@ def test_verify_live_no_key_exits_three_before_register_or_send(
     assert service.approve_calls == []
 
 
-def test_verify_live_complete_json_stdout_and_honest_output(
-    cli, monkeypatch, recording
-):
+def test_verify_live_complete_json_stdout_and_honest_output(cli, monkeypatch, recording):
     monkeypatch.setenv("GEMINI_API_KEY", "planted-verify-secret")
     service = use_service(
         monkeypatch,
@@ -159,9 +139,7 @@ def test_verify_live_complete_json_stdout_and_honest_output(
             record=make_job_record(project_id="live-verify", status="done"),
         ),
     )
-    result = cli(
-        verify_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(verify_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_OK
     data = json.loads(result.stdout)
     assert result.stdout.strip().startswith("{")
@@ -207,9 +185,7 @@ def test_verify_live_complete_json_stdout_and_honest_output(
     assert data["usage"]["requests"] == 4
 
 
-def test_verify_live_human_output_lists_observations_and_coverage(
-    cli, monkeypatch, recording
-):
+def test_verify_live_human_output_lists_observations_and_coverage(cli, monkeypatch, recording):
     service = use_service(
         monkeypatch,
         FakeLiveService(
@@ -265,9 +241,7 @@ def test_verify_live_custom_task_and_success(cli, monkeypatch, recording):
     assert "hard cap 8" in result.stderr
 
 
-def test_verify_live_partial_exits_four_and_reports_coverage(
-    cli, monkeypatch, recording
-):
+def test_verify_live_partial_exits_four_and_reports_coverage(cli, monkeypatch, recording):
     review = make_verify_review(
         status="partial", unscanned=[TimeRange(start_ms=14000, end_ms=18000)]
     )
@@ -281,28 +255,20 @@ def test_verify_live_partial_exits_four_and_reports_coverage(
                 stage="partial",
                 usage=Usage(requests=2, retries=0, input_tokens=1000),
             ),
-            events=make_events(
-                job_id="job-1", project_id="live-verify", final_status="partial"
-            ),
+            events=make_events(job_id="job-1", project_id="live-verify", final_status="partial"),
         ),
     )
-    result = cli(
-        verify_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(verify_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_PARTIAL
     data = json.loads(result.stdout)
     assert data["status"] == "partial"
-    assert data["coverage"]["unscanned_spans"] == [
-        {"start_ms": 14000, "end_ms": 18000}
-    ]
+    assert data["coverage"]["unscanned_spans"] == [{"start_ms": 14000, "end_ms": 18000}]
     assert "finished partially" in result.stderr
     assert "no fixture" in result.stderr.lower()
     assert service.load_sample_calls == []
 
 
-def test_verify_live_failed_exits_three_without_fixture_fallback(
-    cli, monkeypatch, recording
-):
+def test_verify_live_failed_exits_three_without_fixture_fallback(cli, monkeypatch, recording):
     use_service(
         monkeypatch,
         FakeLiveService(
@@ -313,14 +279,10 @@ def test_verify_live_failed_exits_three_without_fixture_fallback(
                 stage="failed",
                 error="Provider unavailable: HTTP 503",
             ),
-            events=make_events(
-                job_id="job-1", project_id="live-verify", final_status="failed"
-            ),
+            events=make_events(job_id="job-1", project_id="live-verify", final_status="failed"),
         ),
     )
-    result = cli(
-        verify_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(verify_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_UNAVAILABLE
     data = json.loads(result.stdout)
     assert data["status"] == "failed"
@@ -336,15 +298,11 @@ def test_verify_live_interrupt_cancels_and_exits_four(cli, monkeypatch, recordin
         FakeLiveService(
             review=make_verify_review(status="partial"),
             record=record,
-            events=make_events(
-                job_id="job-1", project_id="live-verify", final_status="cancelled"
-            ),
+            events=make_events(job_id="job-1", project_id="live-verify", final_status="cancelled"),
             wait_exc=KeyboardInterrupt(),
         ),
     )
-    result = cli(
-        verify_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(verify_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_PARTIAL
     assert service.control_calls == [("job-1", "cancel")]
     data = json.loads(result.stdout)
@@ -366,9 +324,7 @@ def test_verify_live_refuses_fixture_origin_results(cli, monkeypatch, recording)
             record=make_job_record(project_id="live-verify", status="done"),
         ),
     )
-    result = cli(
-        verify_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(verify_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code != EXIT_OK
     data = json.loads(result.stdout)
     assert data["status"] == "failed"
@@ -377,22 +333,16 @@ def test_verify_live_refuses_fixture_origin_results(cli, monkeypatch, recording)
     assert service.load_sample_calls == []
 
 
-def test_verify_live_observation_fetch_failure_is_warned_not_hidden(
-    cli, monkeypatch, recording
-):
+def test_verify_live_observation_fetch_failure_is_warned_not_hidden(cli, monkeypatch, recording):
     use_service(
         monkeypatch,
         FakeLiveService(
             review=make_verify_review(),
             record=make_job_record(project_id="live-verify", status="done"),
-            observations_exc=ServiceLikeError(
-                "not_found", "observations unavailable", 404
-            ),
+            observations_exc=ServiceLikeError("not_found", "observations unavailable", 404),
         ),
     )
-    result = cli(
-        verify_args(recording, "--allow-send", "--max-requests", "5", "--json")
-    )
+    result = cli(verify_args(recording, "--allow-send", "--max-requests", "5", "--json"))
     assert result.exit_code == EXIT_OK
     data = json.loads(result.stdout)
     assert data["observations"] == []
@@ -411,9 +361,7 @@ def test_verify_live_wait_error_maps_to_exit_three(cli, monkeypatch, recording):
             ),
         ),
     )
-    result = cli(
-        verify_args(recording, "--allow-send", "--max-requests", "5")
-    )
+    result = cli(verify_args(recording, "--allow-send", "--max-requests", "5"))
     assert result.exit_code == EXIT_UNAVAILABLE
     assert "temporarily unavailable" in result.stderr
     assert "Traceback" not in result.stderr

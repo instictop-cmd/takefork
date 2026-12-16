@@ -13,9 +13,8 @@ change the meaning of existing fields.
 from __future__ import annotations
 
 import math
-import re
 from enum import Enum
-from typing import Annotated, Any, Literal, Union
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -283,7 +282,9 @@ class KeyStatus(TFModel):
     available: bool = False
     source: Literal["environment", "memory"] | None = None
     env_var: str = GEMINI_KEY_ENV
-    message: str = "No Gemini API key is available. Enter one for this session or set GEMINI_API_KEY."
+    message: str = (
+        "No Gemini API key is available. Enter one for this session or set GEMINI_API_KEY."
+    )
 
 
 class ConsentDisclosure(TFModel):
@@ -473,7 +474,10 @@ class Attempt(TFModel):
         if self.outcome_ms is not None and not (self.start_ms <= self.outcome_ms <= self.end_ms):
             raise ValueError("outcome_ms must lie within [start_ms, end_ms]")
         if self.evidence_range is not None:
-            if self.evidence_range.start_ms < self.start_ms or self.evidence_range.end_ms > self.end_ms:
+            if (
+                self.evidence_range.start_ms < self.start_ms
+                or self.evidence_range.end_ms > self.end_ms
+            ):
                 raise ValueError("evidence_range must be inside the attempt interval")
         return self
 
@@ -619,21 +623,19 @@ class UndoAction(TFModel):
 
 
 EditAction = Annotated[
-    Union[
-        UseForDemoAction,
-        SaveAsEvidenceAction,
-        RemoveOutputAction,
-        NeedsReviewAction,
-        IgnoreAction,
-        SplitAction,
-        MergeAction,
-        MoveAnchorAction,
-        SetRangeAction,
-        MarkOutcomeAction,
-        CreateAttemptAction,
-        UpdatePairAction,
-        UndoAction,
-    ],
+    UseForDemoAction
+    | SaveAsEvidenceAction
+    | RemoveOutputAction
+    | NeedsReviewAction
+    | IgnoreAction
+    | SplitAction
+    | MergeAction
+    | MoveAnchorAction
+    | SetRangeAction
+    | MarkOutcomeAction
+    | CreateAttemptAction
+    | UpdatePairAction
+    | UndoAction,
     Field(discriminator="kind"),
 ]
 

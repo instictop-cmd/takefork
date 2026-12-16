@@ -34,13 +34,15 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def run_cli(args: list[str], env: dict[str, str], *, expect: int = 0) -> subprocess.CompletedProcess[str]:
+def run_cli(
+    args: list[str], env: dict[str, str], *, expect: int = 0
+) -> subprocess.CompletedProcess[str]:
     cmd = [sys.executable, "-m", "takefork", *args]
-    proc = subprocess.run(
-        cmd, cwd=str(ROOT), env=env, text=True, capture_output=True, check=False
-    )
+    proc = subprocess.run(cmd, cwd=str(ROOT), env=env, text=True, capture_output=True, check=False)
     if proc.returncode != expect:
-        print(f"FAIL: {' '.join(args)} exited {proc.returncode}, expected {expect}", file=sys.stderr)
+        print(
+            f"FAIL: {' '.join(args)} exited {proc.returncode}, expected {expect}", file=sys.stderr
+        )
         print("stdout:\n" + proc.stdout, file=sys.stderr)
         print("stderr:\n" + proc.stderr, file=sys.stderr)
         raise SystemExit(1)
@@ -50,10 +52,18 @@ def run_cli(args: list[str], env: dict[str, str], *, expect: int = 0) -> subproc
 def ffprobe(path: Path) -> dict:
     proc = subprocess.run(
         [
-            "ffprobe", "-v", "error", "-show_entries",
-            "format=duration:stream=codec_type,codec_name,width,height", "-of", "json", str(path),
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration:stream=codec_type,codec_name,width,height",
+            "-of",
+            "json",
+            str(path),
         ],
-        text=True, capture_output=True, check=False,
+        text=True,
+        capture_output=True,
+        check=False,
     )
     if proc.returncode != 0:
         raise SystemExit(f"ffprobe failed for {path}: {proc.stderr}")
@@ -102,15 +112,15 @@ def main() -> int:
         run_cli(["sample", "--project", "sample"], env)
 
         print("2. query stored fixture observations (zero padding)")
-        q = run_cli(
-            ["query", "sample", "--where", "error >= 0.85", "--format", "json"], env
-        )
+        q = run_cli(["query", "sample", "--where", "error >= 0.85", "--format", "json"], env)
         result = json.loads(q.stdout)
         pts = [m["pts_ms"] for m in result["matches"]]
         if 10000 not in pts or 11000 not in pts:
             raise SystemExit(f"FAIL: expected error matches at 10000 and 11000 ms, got {pts}")
         if result.get("before_ms") != 0 or result.get("after_ms") != 0 or result.get("intervals"):
-            raise SystemExit(f"FAIL: default query should have zero padding and no intervals: {result}")
+            raise SystemExit(
+                f"FAIL: default query should have zero padding and no intervals: {result}"
+            )
         if result.get("origin") == "live_gemini" or any(
             not (0.85 <= m["scores"].get("error", 0) <= 1.0) for m in result["matches"]
         ):
@@ -120,8 +130,15 @@ def main() -> int:
         print("3. export canonical demo/evidence/report/manifest")
         run_cli(
             [
-                "export", "sample", "--demo", "--evidence", "--report",
-                "--out", str(out_dir), "--confirm-evidence", "--json",
+                "export",
+                "sample",
+                "--demo",
+                "--evidence",
+                "--report",
+                "--out",
+                str(out_dir),
+                "--confirm-evidence",
+                "--json",
             ],
             env,
         )
@@ -159,8 +176,14 @@ def main() -> int:
         before = {p: sha256_file(out_dir / p) for p in ("demo.mp4", "report.md", "manifest.json")}
         clash = run_cli(
             [
-                "export", "sample", "--demo", "--evidence", "--report",
-                "--out", str(out_dir), "--confirm-evidence",
+                "export",
+                "sample",
+                "--demo",
+                "--evidence",
+                "--report",
+                "--out",
+                str(out_dir),
+                "--confirm-evidence",
             ],
             env,
             expect=2,
@@ -175,13 +198,22 @@ def main() -> int:
         print("5. explicit overwrite")
         run_cli(
             [
-                "export", "sample", "--demo", "--evidence", "--report",
-                "--out", str(out_dir), "--confirm-evidence", "--overwrite",
+                "export",
+                "sample",
+                "--demo",
+                "--evidence",
+                "--report",
+                "--out",
+                str(out_dir),
+                "--confirm-evidence",
+                "--overwrite",
             ],
             env,
         )
         check_video(out_dir / "demo.mp4", 14000, "demo.mp4 (overwrite)")
-        check_video(out_dir / "evidence" / "attempt-a.mp4", 10000, "evidence/attempt-a.mp4 (overwrite)")
+        check_video(
+            out_dir / "evidence" / "attempt-a.mp4", 10000, "evidence/attempt-a.mp4 (overwrite)"
+        )
 
         print("6. source hash unchanged")
         if sha256_file(SAMPLE / "recording.mp4") != source_before:

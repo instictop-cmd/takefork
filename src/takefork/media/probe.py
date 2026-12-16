@@ -232,10 +232,9 @@ def _normalize_container(format_name: str, source: Path | None = None) -> str | 
 
 def _classify_probe_failure(stderr: str, name: str) -> MediaError:
     low = stderr.lower()
-    if any(
-        phrase in low
-        for phrase in ("decoder", "codec")
-    ) and any(phrase in low for phrase in ("not found", "unsupported", "unknown", "not supported")):
+    if any(phrase in low for phrase in ("decoder", "codec")) and any(
+        phrase in low for phrase in ("not found", "unsupported", "unknown", "not supported")
+    ):
         return UnsupportedMediaError(
             f"The video codec used by '{name}' is not supported by this FFmpeg build."
         )
@@ -255,9 +254,7 @@ def _classify_probe_failure(stderr: str, name: str) -> MediaError:
             "corrupt",
         )
     ):
-        return CorruptMediaError(
-            f"The file '{name}' is damaged or is not a readable video."
-        )
+        return CorruptMediaError(f"The file '{name}' is damaged or is not a readable video.")
     return CorruptMediaError(f"The file '{name}' could not be read as video.")
 
 
@@ -273,9 +270,7 @@ def _classify_decode_failure(stderr: str, name: str, video_codec: str | None) ->
         )
     if any(phrase in low for phrase in ("unknown encoder", "not supported")):
         return UnsupportedMediaError(f"The video in '{name}' is not supported.")
-    return CorruptMediaError(
-        f"The video '{name}' could not be decoded; the file may be damaged."
-    )
+    return CorruptMediaError(f"The video '{name}' could not be decoded; the file may be damaged.")
 
 
 def _fallback_duration_ms(ffprobe: str, source: Path, timeout: float) -> int | None:
@@ -400,10 +395,17 @@ def _inspect_cached(source_str: str, mtime_ns: int, size_bytes: int) -> MediaDet
 
     raw_width = stream.get("width")
     raw_height = stream.get("height")
-    if not isinstance(raw_width, int) or not isinstance(raw_height, int) or raw_width <= 0 or raw_height <= 0:
+    if (
+        not isinstance(raw_width, int)
+        or not isinstance(raw_height, int)
+        or raw_width <= 0
+        or raw_height <= 0
+    ):
         raise CorruptMediaError(f"The video stream in '{name}' has invalid dimensions.")
     if raw_width > 16384 or raw_height > 16384:
-        raise UnsupportedMediaError(f"The video dimensions in '{name}' are too large to decode safely.")
+        raise UnsupportedMediaError(
+            f"The video dimensions in '{name}' are too large to decode safely."
+        )
 
     rotation, non_right_angle = _stream_rotation_clockwise(stream)
     if rotation in (90, 270):
@@ -420,9 +422,7 @@ def _inspect_cached(source_str: str, mtime_ns: int, size_bytes: int) -> MediaDet
         if abs(avg_fps - r_fps) / max(avg_fps, r_fps) > 0.05:
             vfr = True
 
-    audio_streams = [
-        s for s in streams if isinstance(s, dict) and s.get("codec_type") == "audio"
-    ]
+    audio_streams = [s for s in streams if isinstance(s, dict) and s.get("codec_type") == "audio"]
     audio_present = bool(audio_streams)
     audio_codec = None
     if audio_streams:
@@ -461,7 +461,9 @@ def _inspect_cached(source_str: str, mtime_ns: int, size_bytes: int) -> MediaDet
 
     pix_fmt = stream.get("pix_fmt") or None
     direct_video = video_codec in _DIRECT_VIDEO_CODECS.get(container or "", set())
-    direct_audio = (not audio_present) or audio_codec in _DIRECT_AUDIO_CODECS.get(container or "", set())
+    direct_audio = (not audio_present) or audio_codec in _DIRECT_AUDIO_CODECS.get(
+        container or "", set()
+    )
     direct_pix = pix_fmt is None or pix_fmt in _DIRECT_PIX_FMTS
     playback_direct = bool(direct_video and direct_audio and direct_pix)
 
@@ -471,15 +473,23 @@ def _inspect_cached(source_str: str, mtime_ns: int, size_bytes: int) -> MediaDet
             f"Rotation metadata ({rotation}° clockwise) is normalized for previews and exports."
         )
     if non_right_angle:
-        warnings.append("A non-right-angle rotation matrix was approximated to the nearest quarter turn.")
+        warnings.append(
+            "A non-right-angle rotation matrix was approximated to the nearest quarter turn."
+        )
     if audio_present:
         warnings.append("Audio is omitted from v0.1 previews and exports.")
     if vfr:
-        warnings.append("Variable frame rate detected; timing follows actual presentation timestamps.")
+        warnings.append(
+            "Variable frame rate detected; timing follows actual presentation timestamps."
+        )
     if width % 2 or height % 2:
-        warnings.append("Odd frame dimensions are padded to even sizes for H.264 previews and exports.")
+        warnings.append(
+            "Odd frame dimensions are padded to even sizes for H.264 previews and exports."
+        )
     if sar != (1, 1):
-        warnings.append("Non-square pixels are normalized to square pixels for previews and exports.")
+        warnings.append(
+            "Non-square pixels are normalized to square pixels for previews and exports."
+        )
     if not playback_direct:
         warnings.append("This source needs a review proxy for in-browser playback.")
 

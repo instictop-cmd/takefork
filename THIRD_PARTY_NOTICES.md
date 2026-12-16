@@ -80,16 +80,29 @@ documentation checked on 16 December 2026.
 
 ## Bundled browser code and fonts
 
-The built review UI (`src/takefork/web/`) and the static landing page bundle
-code from the following projects along with self-hosted fonts. Exact versions
-are pinned in `apps/review/package-lock.json` and `apps/site/package-lock.json`.
-This section is updated from those lockfiles before release.
+Built review UI (`src/takefork/web/`, source in `apps/review`) and static
+landing page (`apps/site/dist`, source in `apps/site`; built from committed
+real sample artifacts). Runtime code actually bundled into the browser:
 
-- React and React DOM — MIT
-- Inter (Rasmus Andersson) — SIL Open Font License 1.1; license text under
-  `apps/site/public/fonts/licenses/Inter-OFL.txt` (and bundled copies)
-- DM Mono (Colophon Foundry / Google Fonts) — SIL Open Font License 1.1;
-  license text under `apps/site/public/fonts/licenses/DM-Mono-OFL.txt`
+| Component | Version | License |
+|---|---|---|
+| React | 19.3.1 | MIT |
+| React DOM | 19.3.1 | MIT |
+| Scheduler | 0.28.0 | MIT |
+| Inter (Rasmus Andersson; fontsource variable build) | 5.3.2 | SIL OFL 1.1 |
+| DM Mono (Colophon Foundry; fontsource) | 5.3.1 | SIL OFL 1.1 |
+
+License texts for the fonts are bundled at `apps/review/public/fonts/` and
+`apps/site/public/fonts/licenses/` and copied into the built outputs. React's
+MIT notice is available in its package and repository.
+
+Build/test-only Node tooling is not shipped as source in runtime bundles:
+TypeScript 5.9.3 (Apache-2.0), Vite 8.4.4 (MIT), `@vitejs/plugin-react` (MIT),
+Vitest 5.1.2 (MIT), `@fontsource-variable/inter` / `@fontsource/dm-mono`
+(OFL-1.1 packages), and `playwright-core` 1.66 (Apache-2.0; landing
+verification only, not bundled). Transitive versions and licenses are pinned
+in `apps/review/package-lock.json` and `apps/site/package-lock.json`; other
+packages there are MIT, ISC, Apache-2.0, BSD-3-Clause or MPL-2.0.
 
 ## Original sample assets
 

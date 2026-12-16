@@ -129,9 +129,7 @@ def test_budget_thread_safe_cap_never_exceeded():
 
 
 def test_backoff_exponential_capped_and_jittered():
-    policy = BackoffPolicy(
-        max_retries=2, base_delay_s=0.5, max_delay_s=8.0, jitter_fraction=0.0
-    )
+    policy = BackoffPolicy(max_retries=2, base_delay_s=0.5, max_delay_s=8.0, jitter_fraction=0.0)
     assert policy.max_retries == 2
     assert policy.compute_delay(1) == pytest.approx(0.5)
     assert policy.compute_delay(2) == pytest.approx(1.0)
@@ -225,17 +223,13 @@ def test_cache_key_invalidates_on_any_contract_input():
         "frame_hash": _key(frames=[FRAMES[0], FrameKey(3000, "F2 at 3000 ms", "hash-c")]),
         "frame_order": _key(frames=[FRAMES[1], FRAMES[0]]),
         "frame_label": _key(frames=[FRAMES[0], FrameKey(3000, "F2 at 3001 ms", "hash-b")]),
-        "frame_label_with_pts": _key(
-            frames=[FRAMES[0], FrameKey(3000, "F2 at 3500 ms", "hash-b")]
-        ),
+        "frame_label_with_pts": _key(frames=[FRAMES[0], FrameKey(3000, "F2 at 3500 ms", "hash-b")]),
         "model": _key(model="gemini-decision-3"),
         "resolution": _key(resolution="low"),
         "task": _key(task="Join the newsletter"),
         "cue": _key(success_cue="A different confirmation"),
         "question": _key(
-            detectors=[
-                DetectorDef(id=detectors[0].id, question=detectors[0].question + " Extra?")
-            ]
+            detectors=[DetectorDef(id=detectors[0].id, question=detectors[0].question + " Extra?")]
             + detectors[1:]
         ),
         "yes_means": _key(
@@ -260,8 +254,14 @@ def test_cache_key_invalidates_on_any_contract_input():
 
     # Thresholds trigger local recomputation, not a new provider request.
     changed_threshold = [
-        DetectorDef(id=d.id, question=d.question, threshold=0.55, builtin=d.builtin,
-                    yes_means=d.yes_means, hard_negative=d.hard_negative)
+        DetectorDef(
+            id=d.id,
+            question=d.question,
+            threshold=0.55,
+            builtin=d.builtin,
+            yes_means=d.yes_means,
+            hard_negative=d.hard_negative,
+        )
         for d in detectors
     ]
     assert _key(detectors=changed_threshold) == base

@@ -167,9 +167,7 @@ def compute_divergence(
             difference_start_ms=lo,
             difference_end_ms=hi,
             resolved=True,
-            reason=(
-                f"first differing terminal outcome at shared offset +{computed_offset} ms"
-            ),
+            reason=(f"first differing terminal outcome at shared offset +{computed_offset} ms"),
             left_rel_ms=left_rel,
             right_rel_ms=right_rel,
         )
@@ -277,11 +275,7 @@ def pair_attempts(
         lead_value = lead if lead is not None else (ev.lead if ev is not None else None)
         if lead_value is None and next_candidate_similarity is not None:
             lead_value = sim - next_candidate_similarity
-        if (
-            lead_value is not None
-            and lead_value < policy.pair_min_lead - 1e-9
-            and not ignore_lead
-        ):
+        if lead_value is not None and lead_value < policy.pair_min_lead - 1e-9 and not ignore_lead:
             return None
 
     divergence = compute_divergence(
@@ -323,9 +317,7 @@ def pair_attempts(
             f"Explicit model/hand-label match between {left_attempt.id} and {right_attempt.id}"
         )
     if sim is not None and not any("similarity" in line.lower() for line in evidence_lines):
-        evidence_lines.append(
-            f"Pre-action similarity {sim:.2f} across {frames} matched frame(s)"
-        )
+        evidence_lines.append(f"Pre-action similarity {sim:.2f} across {frames} matched frame(s)")
     if not evidence_lines:
         evidence_lines.append(
             f"Same task tag {left_attempt.task_tag!r} and matching action anchors"
@@ -363,7 +355,9 @@ def pair_attempts(
             )
         else:
             divergence_text = f"Unresolved comparison: {divergence.reason}."
-        explanation = f"Matched {left_attempt.id} and {right_attempt.id}: {match_text}. {divergence_text}"
+        explanation = (
+            f"Matched {left_attempt.id} and {right_attempt.id}: {match_text}. {divergence_text}"
+        )
 
     return Pair(
         id=pair_id or _default_pair_id(left_attempt, right_attempt),
@@ -533,11 +527,7 @@ def propose_pairs(
         info["lead"] = lead_value
         info["competitor"] = competitor_sim
 
-        if (
-            not ev.explicit
-            and lead_value is not None
-            and lead_value < policy.pair_min_lead - 1e-9
-        ):
+        if not ev.explicit and lead_value is not None and lead_value < policy.pair_min_lead - 1e-9:
             ambiguous_keys.add(key)
             suggestion = pair_attempts(
                 left,

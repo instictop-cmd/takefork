@@ -112,9 +112,7 @@ def _run(
             detectors if detectors is not None else detector_subset("error", "success"),
             task=kwargs.pop("task", "Join the waitlist"),
             success_cue=kwargs.pop("success_cue", "Confirmation of joining"),
-            frame_provider=frame_provider
-            if frame_provider is not None
-            else frame_provider_bytes(),
+            frame_provider=frame_provider if frame_provider is not None else frame_provider_bytes(),
             client=client,
             cache=cache,
             budget=budget,
@@ -150,8 +148,14 @@ def test_happy_path_observations_usage_callbacks_and_requests():
     tokens_by_call = {1: 100, 2: 50}
 
     def responder(body, call_no, request):
-        return respond_ok(body, call_no, request, probability=0.9 if call_no == 1 else 0.1,
-                          tokens=tokens_by_call[call_no], confidence=0.8)
+        return respond_ok(
+            body,
+            call_no,
+            request,
+            probability=0.9 if call_no == 1 else 0.1,
+            tokens=tokens_by_call[call_no],
+            confidence=0.8,
+        )
 
     frame_provider = frame_provider_bytes()
     result, recorder = _run(
@@ -188,7 +192,9 @@ def test_happy_path_observations_usage_callbacks_and_requests():
     assert result.observations[0].frame_hash == __import__("hashlib").sha256(TINY_JPEG).hexdigest()
     request_ids = [rid for w in result.windows for rid in w.request_ids]
     assert len(request_ids) == 2 and len(set(request_ids)) == 2
-    assert {o.request_id for o in result.observations} == set(w.request_ids[0] for w in result.windows)
+    assert {o.request_id for o in result.observations} == set(
+        w.request_ids[0] for w in result.windows
+    )
 
     assert result.usage.requests == 2
     assert result.usage.retries == 0
@@ -356,9 +362,9 @@ def test_auth_error_after_success_retains_partial_results_and_fails_run():
     windows = make_windows([[1000], [3000], [5000]])
     result, recorder = _run(
         windows,
-        lambda body, call_no, request: respond_ok(body)
-        if call_no == 1
-        else httpx.Response(401, json={"error": "nope"}),
+        lambda body, call_no, request: (
+            respond_ok(body) if call_no == 1 else httpx.Response(401, json={"error": "nope"})
+        ),
         concurrency=1,
     )
     assert recorder.calls == 2
@@ -381,10 +387,12 @@ def test_auth_error_after_success_retains_partial_results_and_fails_run():
 def test_429_retry_after_then_success_and_budget_counts():
     sleeper = SleepRecorder()
     budget = Budget(4, reserve_fraction=0.0)
-    responses = iter([
-        httpx.Response(429, headers={"Retry-After": "2.5"}, json={"error": "slow down"}),
-        None,
-    ])
+    responses = iter(
+        [
+            httpx.Response(429, headers={"Retry-After": "2.5"}, json={"error": "slow down"}),
+            None,
+        ]
+    )
 
     def responder(body, call_no, request):
         item = next(responses)
@@ -422,7 +430,9 @@ def test_5xx_retries_capped_at_two_with_backoff_delays():
         lambda body, call_no, request: httpx.Response(503, json={"error": "down"}),
         sleeper=sleeper,
         budget=budget,
-        backoff_policy=BackoffPolicy(max_retries=2, base_delay_s=0.5, max_delay_s=8.0, jitter_fraction=0.0),
+        backoff_policy=BackoffPolicy(
+            max_retries=2, base_delay_s=0.5, max_delay_s=8.0, jitter_fraction=0.0
+        ),
     )
     assert recorder.calls == 3  # initial + 2 retries, never a fourth
     assert sleeper.delays == [0.5, 1.0]
@@ -439,7 +449,10 @@ def test_5xx_retries_capped_at_two_with_backoff_delays():
 def test_jitter_is_applied_and_bounded_in_pipeline():
     sleeper = SleepRecorder()
     policy = BackoffPolicy(
-        max_retries=2, base_delay_s=1.0, max_delay_s=1.5, jitter_fraction=0.5,
+        max_retries=2,
+        base_delay_s=1.0,
+        max_delay_s=1.5,
+        jitter_fraction=0.5,
         jitter_source=lambda: 1.0,
     )
     _run(
@@ -650,7 +663,9 @@ def test_refinement_reserve_uses_scoring_limit_then_refinement_phase():
     )
     assert recorder3.calls == 0
     assert extra.status == "failed"
-    assert extra.windows[0].status == "unscanned" and extra.windows[0].error_code == "budget_exhausted"
+    assert (
+        extra.windows[0].status == "unscanned" and extra.windows[0].error_code == "budget_exhausted"
+    )
 
 
 def test_default_reserve_fraction_applied_when_budget_created_from_max_requests():
@@ -944,10 +959,14 @@ def test_cache_hit_makes_zero_provider_requests_and_preserves_observations():
     assert second.usage.input_tokens is None  # no provider call -> unavailable, not zero
     assert second.usage.usage_available is False
     assert len(second.observations) == len(first.observations) == 4
-    assert [o.probability for o in second.observations] == [o.probability for o in first.observations]
+    assert [o.probability for o in second.observations] == [
+        o.probability for o in first.observations
+    ]
     assert all(o.origin == Origin.LIVE_GEMINI for o in second.observations)
     assert all(o.request_id is None for o in second.observations)
-    assert all(o.probability == 0.88 for o in second.windows[0].observations if o.question_id == "error")
+    assert all(
+        o.probability == 0.88 for o in second.windows[0].observations if o.question_id == "error"
+    )
 
 
 def test_cache_invalidation_on_task_cue_question_frame_resolution_and_version():
@@ -960,6 +979,7 @@ def test_cache_invalidation_on_task_cue_question_frame_resolution_and_version():
         def responder(body, call_no, request):
             base_calls["n"] += 1
             return respond_ok(body, probability=0.8, tokens=10)
+
         return responder
 
     first, rec0 = _run(windows, make_responder("base"), cache=cache, detectors=detectors)
@@ -1034,7 +1054,9 @@ def test_cache_invalidation_on_task_cue_question_frame_resolution_and_version():
         )
         for d in detectors
     ]
-    recomputed, recorder_recomputed = _run(windows, make_responder("threshold"), cache=cache, detectors=thresholded)
+    recomputed, recorder_recomputed = _run(
+        windows, make_responder("threshold"), cache=cache, detectors=thresholded
+    )
     assert recorder_recomputed.calls == 0
     assert recomputed.status == "complete"
 
@@ -1159,10 +1181,7 @@ def test_prompt_validation_happens_before_frame_or_provider_traffic():
         frame_calls.append(pts)
         return TINY_JPEG
 
-    many = [
-        DetectorDef(id=f"det_{i:03d}", question=f"Q{i}?")
-        for i in range(167)
-    ]
+    many = [DetectorDef(id=f"det_{i:03d}", question=f"Q{i}?") for i in range(167)]
     windows = make_windows([[100, 200, 300, 400, 500, 600]])
     with pytest.raises(PromptValidationError, match="1000"):
         _run(windows, lambda b, c, r: respond_ok(b), detectors=many, frame_provider=provider)
@@ -1220,7 +1239,9 @@ def test_coerce_windows_accepts_planned_window_and_mappings_and_validates():
         end_ms=4000,
         frames=[FrameCandidate(pts_ms=1000, frame_hash="hash1"), FrameCandidate(pts_ms=3000)],
     )
-    specs = coerce_windows([planned, {"index": 3, "start_ms": 5000, "end_ms": 6000, "frames": [5000]}])
+    specs = coerce_windows(
+        [planned, {"index": 3, "start_ms": 5000, "end_ms": 6000, "frames": [5000]}]
+    )
     assert specs[0].window_id == "w2"
     assert specs[0].frames[0] == WindowFrame(1000, "hash1")
     assert specs[0].frames[1] == WindowFrame(3000, None)
@@ -1231,18 +1252,23 @@ def test_coerce_windows_accepts_planned_window_and_mappings_and_validates():
     with pytest.raises(PromptValidationError):
         coerce_windows([{"index": 0, "start_ms": 100, "end_ms": 100, "frames": [100]}])
     with pytest.raises(PromptValidationError):
-        coerce_windows([
-            {"index": 0, "start_ms": 0, "end_ms": 100, "frames": [1]},
-            {"index": 0, "start_ms": 200, "end_ms": 300, "frames": [200]},
-        ])
+        coerce_windows(
+            [
+                {"index": 0, "start_ms": 0, "end_ms": 100, "frames": [1]},
+                {"index": 0, "start_ms": 200, "end_ms": 300, "frames": [200]},
+            ]
+        )
     with pytest.raises(PromptValidationError):
-        coerce_windows([{"index": 0, "start_ms": 0, "end_ms": 100,
-                         "frames": [1, 2, 3, 4, 5, 6, 7]}])
+        coerce_windows(
+            [{"index": 0, "start_ms": 0, "end_ms": 100, "frames": [1, 2, 3, 4, 5, 6, 7]}]
+        )
 
 
 def test_precomputed_frame_hash_is_used_for_cache_key_and_observations():
     windows = [
-        WindowSpec(index=0, start_ms=0, end_ms=6000, frames=(WindowFrame(1000, "precomputed-hash"),))
+        WindowSpec(
+            index=0, start_ms=0, end_ms=6000, frames=(WindowFrame(1000, "precomputed-hash"),)
+        )
     ]
     cache = MemoryResponseCache()
     result, recorder = _run(

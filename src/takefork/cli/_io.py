@@ -95,9 +95,7 @@ def jsonable(value: Any) -> Any:
         except Exception:  # pragma: no cover - defensive
             pass
     if hasattr(value, "__dict__"):
-        return jsonable(
-            {k: v for k, v in vars(value).items() if not k.startswith("_")}
-        )
+        return jsonable({k: v for k, v in vars(value).items() if not k.startswith("_")})
     return str(value)
 
 

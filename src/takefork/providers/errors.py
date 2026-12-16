@@ -133,7 +133,9 @@ class TransportError(ProviderError):
 class RequestRejectedError(ProviderError):
     """Non-retryable 4xx such as malformed request, unsupported media or safety."""
 
-    def __init__(self, status_code: int, code: str, message: str, *, retryable: bool = False) -> None:
+    def __init__(
+        self, status_code: int, code: str, message: str, *, retryable: bool = False
+    ) -> None:
         super().__init__(message, code=code, status_code=status_code, retryable=retryable)
 
 

@@ -6,10 +6,14 @@ import re
 import pytest
 
 from takefork.core.models import FrameCandidate, TimeRange
-from takefork.media.errors import CorruptMediaError, InvalidMediaRequestError
+from takefork.media.errors import (
+    CorruptMediaError,
+    InvalidMediaRequestError,
+    SourceNotFoundError,
+)
 from takefork.media.sampling import (
-    CONCURRENCY,
     COARSE_CHANGE_THRESHOLD,
+    CONCURRENCY,
     DEDUPE_NEIGHBORHOOD_MS,
     PERIODIC_MAX_GAP_MS,
     REFINEMENT_RESERVE_FRACTION,
@@ -55,9 +59,11 @@ def _assert_window_invariants(result, included, duration_ms):
         assert first[1] <= second[0]
     # Planned requests fit the budget after the refinement reserve.
     assert result.planned_requests == len(result.windows)
-    assert result.refinement_reserve == math.floor(
-        result.hard_cap * REFINEMENT_RESERVE_FRACTION + 1e-9
-    ) or result.hard_cap == 1
+    assert (
+        result.refinement_reserve
+        == math.floor(result.hard_cap * REFINEMENT_RESERVE_FRACTION + 1e-9)
+        or result.hard_cap == 1
+    )
     assert result.planned_requests <= result.hard_cap - result.refinement_reserve
     assert result.planned_requests <= result.hard_cap
     assert result.refinement_estimate == min(result.refinement_reserve, result.planned_requests)
@@ -67,12 +73,8 @@ def _assert_window_invariants(result, included, duration_ms):
 
 def test_pack_windows_full_coverage_and_constraints():
     candidates = _cands(range(0, 36000, 1000))
-    result = pack_windows(
-        candidates, [TimeRange(start_ms=0, end_ms=36000)], 36000, 60
-    )
-    pts = _assert_window_invariants(
-        result, [TimeRange(start_ms=0, end_ms=36000)], 36000
-    )
+    result = pack_windows(candidates, [TimeRange(start_ms=0, end_ms=36000)], 36000, 60)
+    pts = _assert_window_invariants(result, [TimeRange(start_ms=0, end_ms=36000)], 36000)
     assert pts == list(range(0, 36000, 1000))
     assert result.unscanned_spans == []
     assert result.warning is None
@@ -140,9 +142,7 @@ def test_pack_windows_dense_split_and_downsample():
 
 
 def test_pack_windows_multiple_spans_filters_candidates_and_custom_limits():
-    candidates = _cands(
-        [0, 1000, 2000, 5000, 6000, 10000, 11000, 12000, 14000, 17000, 99999]
-    )
+    candidates = _cands([0, 1000, 2000, 5000, 6000, 10000, 11000, 12000, 14000, 17000, 99999])
     included = [TimeRange(start_ms=0, end_ms=5000), TimeRange(start_ms=10000, end_ms=17000)]
     result = pack_windows(candidates, included, 17000, 60, max_window_ms=4000, max_window_frames=2)
     pts = _assert_window_invariants(result, included, 17000)
@@ -276,9 +276,9 @@ def test_sample_change_both_sides_and_identical_retry(media_fixtures):
     assert first_change.phash != second_change.phash
     # Both sides of each meaningful change are retained.
     for change in (first_change, second_change):
-        assert max(
-            change.coarse_change or 0.0, change.tile_change or 0.0
-        ) >= min(COARSE_CHANGE_THRESHOLD, TILE_CHANGE_THRESHOLD)
+        assert max(change.coarse_change or 0.0, change.tile_change or 0.0) >= min(
+            COARSE_CHANGE_THRESHOLD, TILE_CHANGE_THRESHOLD
+        )
         previous = [c for c in result.candidates if c.pts_ms < change.pts_ms][-1]
         assert change.pts_ms - previous.pts_ms <= 500
         assert previous.retained_reason in ("pre_change", "periodic", "initial")
@@ -369,7 +369,7 @@ def test_sample_validation_and_corrupt_input(media_fixtures, tmp_path):
         sample_media(media_fixtures.corrupt, 4000, None, 60)
     with pytest.raises(InvalidMediaRequestError):
         sample_media(media_fixtures.counter, 4000, [TimeRange(start_ms=5000, end_ms=6000)], 60)
-    with pytest.raises(Exception):
+    with pytest.raises(SourceNotFoundError):
         sample_media(tmp_path / "missing.mp4", 4000, None, 60)
 
 

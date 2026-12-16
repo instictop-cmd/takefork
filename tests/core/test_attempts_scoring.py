@@ -453,7 +453,10 @@ class TestSegmentation:
             ("clear", 20500, 0.95),
         ]
         result = derive(rows, duration=26000)
-        assert [(a.id, a.outcome, a.start_ms, a.end_ms, a.anchor_ms, a.outcome_ms) for a in result.attempts] == [
+        assert [
+            (a.id, a.outcome, a.start_ms, a.end_ms, a.anchor_ms, a.outcome_ms)
+            for a in result.attempts
+        ] == [
             ("a", Outcome.ERROR, 0, 6000, 2000, 4000),
             ("b", Outcome.ERROR, 8000, 14000, 10000, 12000),
             ("c", Outcome.SUCCESS, 16000, 24000, 18000, 20000),
@@ -705,7 +708,9 @@ class TestScoring:
                 ("clear", 29000, 0.9),
             ]
         )
-        breakdown = compute_breakdown(attempt, rows, activity=[TimeRange(start_ms=18000, end_ms=32000)])
+        breakdown = compute_breakdown(
+            attempt, rows, activity=[TimeRange(start_ms=18000, end_ms=32000)]
+        )
         assert breakdown.clear_mean == pytest.approx(0.9)
 
     def test_rank_order_tie_earlier_start_and_recommended_top(self) -> None:

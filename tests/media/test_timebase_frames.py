@@ -1,14 +1,13 @@
 from __future__ import annotations
 
-
 import numpy as np
 import pytest
-
 from media_helpers import (
     decode_jpeg_gray,
     encode_frames,
     read_frame_index,
 )
+
 from takefork.media import extract_frame_jpeg, extract_frame_jpeg_file
 from takefork.media.errors import (
     CollisionError,

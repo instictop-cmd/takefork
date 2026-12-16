@@ -5,6 +5,13 @@ Status is filled from the final verification pass (see `docs/evaluation.md`,
 the recorded date and environment; unchecked boxes are release blockers or
 explicitly unverified items. Do not check a box from intention alone.
 
+> **Final verification status (2026-12-16):** recorded in
+> [evaluation.md](evaluation.md). The offline fixture, deterministic core/store,
+> mock-provider contracts, media/export, API/CLI, review UI browser flows and
+> landing-page lab checks are verified there. Boxes below are retained for owner
+> sign-off; Windows/Linux installs, physical Safari/Firefox devices, live Gemini
+> accuracy and all public-release/deployment actions remain open or unverified.
+
 ## Build and repository
 
 - [ ] Clean checkout builds from documented macOS/Linux commands.

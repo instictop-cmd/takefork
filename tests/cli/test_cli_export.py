@@ -164,9 +164,7 @@ def stage_dirs(out_dir: Path) -> list[Path]:
 # ---------------------------------------------------------------------------
 
 
-def test_export_requires_out_and_one_output_type_without_service(
-    cli, monkeypatch, tmp_path
-):
+def test_export_requires_out_and_one_output_type_without_service(cli, monkeypatch, tmp_path):
     def fail():
         raise AssertionError("service must not be constructed")
 
@@ -212,9 +210,7 @@ def test_export_out_path_is_existing_file_exits_two(cli, monkeypatch, tmp_path):
 def test_export_missing_project_service_error_exits_two(cli, monkeypatch, tmp_path):
     use_service(
         monkeypatch,
-        ExportFakeService(
-            exc=ServiceLikeError("not_found", "Project not found.", 404)
-        ),
+        ExportFakeService(exc=ServiceLikeError("not_found", "Project not found.", 404)),
     )
     out = tmp_path / "out"
     result = cli(export_args("--demo", out=out))
@@ -283,9 +279,7 @@ def test_export_demo_auto_writes_manifest_json_mode(cli, monkeypatch, tmp_path, 
     assert files["manifest.json"]["sha256"] == sha256(out / "manifest.json")
 
     manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["outputs"] == [
-        {"file": "demo.mp4", "source": "b", "range_ms": [18000, 32000]}
-    ]
+    assert manifest["outputs"] == [{"file": "demo.mp4", "source": "b", "range_ms": [18000, 32000]}]
     assert not (out / "evidence").exists()
     assert not (out / "report.md").exists()
     # Only the clip context was given to the manifest builder.
@@ -304,16 +298,10 @@ def test_export_demo_auto_writes_manifest_json_mode(cli, monkeypatch, tmp_path, 
     ]
 
 
-def test_export_full_outputs_report_links_resolve_and_hashes(
-    cli, monkeypatch, tmp_path, harness
-):
+def test_export_full_outputs_report_links_resolve_and_hashes(cli, monkeypatch, tmp_path, harness):
     use_service(monkeypatch, ExportFakeService())
     out = tmp_path / "outputs"
-    result = cli(
-        export_args(
-            "--demo", "--evidence", "--report", "--confirm-evidence", out=out
-        )
-    )
+    result = cli(export_args("--demo", "--evidence", "--report", "--confirm-evidence", out=out))
     assert result.exit_code == EXIT_OK
     expected = [
         "demo.mp4",
@@ -380,9 +368,7 @@ def test_export_full_outputs_report_links_resolve_and_hashes(
 def test_export_evidence_only_auto_manifest(cli, monkeypatch, tmp_path, harness):
     use_service(monkeypatch, ExportFakeService())
     out = tmp_path / "ev"
-    result = cli(
-        export_args("--evidence", "--confirm-evidence", out=out)
-    )
+    result = cli(export_args("--evidence", "--confirm-evidence", out=out))
     assert result.exit_code == EXIT_OK
     assert (out / "evidence/attempt-a.mp4").is_file()
     assert (out / "manifest.json").is_file()
@@ -500,9 +486,7 @@ def test_export_evidence_flag_skips_prompt_even_in_tty(cli, monkeypatch, tmp_pat
     assert (out / "evidence/attempt-a.mp4").is_file()
 
 
-def test_export_demo_only_in_tty_does_not_prompt_for_evidence(
-    cli, monkeypatch, tmp_path
-):
+def test_export_demo_only_in_tty_does_not_prompt_for_evidence(cli, monkeypatch, tmp_path):
     use_service(monkeypatch, ExportFakeService())
     monkeypatch.setattr(_io, "stdin_is_tty", lambda: True)
     out = tmp_path / "demo"
@@ -530,9 +514,7 @@ def test_export_demo_missing_exits_five_review_needed(cli, monkeypatch, tmp_path
     assert not out.exists()
 
 
-def test_export_demo_missing_only_failures_explains_no_success(
-    cli, monkeypatch, tmp_path
-):
+def test_export_demo_missing_only_failures_explains_no_success(cli, monkeypatch, tmp_path):
     review = make_review(
         project_id="sample",
         demo=None,
@@ -728,7 +710,9 @@ def test_export_destination_directory_or_parent_file_conflict_exits_two(
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("bad_name", ["../escape.mp4", "/tmp/escape.mp4", "evidence/../../escape.mp4"])
+@pytest.mark.parametrize(
+    "bad_name", ["../escape.mp4", "/tmp/escape.mp4", "evidence/../../escape.mp4"]
+)
 def test_export_rejects_unsafe_filenames(cli, monkeypatch, tmp_path, harness, bad_name):
     review = make_review(
         project_id="sample",
@@ -750,9 +734,7 @@ def test_export_rejects_duplicate_destinations(cli, monkeypatch, tmp_path, harne
     review = make_review(project_id="sample", evidence=[ev1, ev2])
     use_service(monkeypatch, ExportFakeService(review))
     out = tmp_path / "out"
-    result = cli(
-        export_args("--evidence", "--confirm-evidence", out=out)
-    )
+    result = cli(export_args("--evidence", "--confirm-evidence", out=out))
     assert result.exit_code == EXIT_INVALID
     assert "Duplicate" in result.stderr
     assert harness.render_calls == []
@@ -777,9 +759,7 @@ def test_export_rejects_invalid_review_range(cli, monkeypatch, tmp_path, harness
 # ---------------------------------------------------------------------------
 
 
-def test_export_render_failure_cleans_stage_and_exits_six(
-    cli, monkeypatch, tmp_path, harness
-):
+def test_export_render_failure_cleans_stage_and_exits_six(cli, monkeypatch, tmp_path, harness):
     harness.render_exc = RuntimeError("ffmpeg exploded")
     use_service(monkeypatch, ExportFakeService())
     out = tmp_path / "out"
@@ -796,15 +776,11 @@ def test_export_render_failure_cleans_stage_and_exits_six(
     assert harness.report_calls == [] and harness.manifest_calls == []
 
 
-def test_export_second_clip_failure_leaves_no_finalized_files(
-    cli, monkeypatch, tmp_path, harness
-):
+def test_export_second_clip_failure_leaves_no_finalized_files(cli, monkeypatch, tmp_path, harness):
     harness.render_fail_start_ms = 3000
     use_service(monkeypatch, ExportFakeService())
     out = tmp_path / "out"
-    result = cli(
-        export_args("--demo", "--evidence", "--report", "--confirm-evidence", out=out)
-    )
+    result = cli(export_args("--demo", "--evidence", "--report", "--confirm-evidence", out=out))
     assert result.exit_code == EXIT_RENDER
     assert not out.exists() or list(out.iterdir()) == []
     assert len(harness.render_calls) == 2
@@ -827,18 +803,14 @@ def test_export_report_builder_failure_cleans_stage_and_preserves_existing_overw
     out2.mkdir()
     existing = out2 / "demo.mp4"
     existing.write_bytes(b"existing-demo")
-    result = cli(
-        export_args("--demo", "--report", "--overwrite", out=out2)
-    )
+    result = cli(export_args("--demo", "--report", "--overwrite", out=out2))
     assert result.exit_code == EXIT_RENDER
     assert existing.read_bytes() == b"existing-demo"
     assert not (out2 / "manifest.json").exists()
     assert stage_dirs(out2) == []
 
 
-def test_export_invalid_manifest_json_exits_six_and_cleans(
-    cli, monkeypatch, tmp_path, harness
-):
+def test_export_invalid_manifest_json_exits_six_and_cleans(cli, monkeypatch, tmp_path, harness):
     harness.manifest_override = "not json"
     use_service(monkeypatch, ExportFakeService())
     out = tmp_path / "out"

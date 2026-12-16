@@ -248,9 +248,7 @@ def coerce_windows(windows: Sequence[Any]) -> list[WindowSpec]:
         if index < 0:
             raise PromptValidationError(f"window {position} has a negative index")
         if start_ms < 0 or end_ms <= start_ms:
-            raise PromptValidationError(
-                f"window {index} must satisfy 0 <= start_ms < end_ms"
-            )
+            raise PromptValidationError(f"window {index} must satisfy 0 <= start_ms < end_ms")
         if index in seen_indices:
             raise PromptValidationError(f"duplicate window index {index}")
         seen_indices.add(index)
@@ -335,9 +333,7 @@ def _validate_inputs(
     if not isinstance(success_cue, str) or not sanitize_untrusted_text(success_cue, max_length=500):
         raise PromptValidationError("success_cue must be a non-blank string")
     if resolution not in SUPPORTED_RESOLUTIONS:
-        raise PromptValidationError(
-            f"resolution must be one of {', '.join(SUPPORTED_RESOLUTIONS)}"
-        )
+        raise PromptValidationError(f"resolution must be one of {', '.join(SUPPORTED_RESOLUTIONS)}")
     if not isinstance(prompt_version, str) or not prompt_version.strip():
         raise PromptValidationError("prompt_version must be a non-empty string")
     for spec in specs:
@@ -401,9 +397,7 @@ class WindowResult:
             "observation_count": len(self.observations),
         }
         if include_observations:
-            data["observations"] = [
-                obs.model_dump(mode="json") for obs in self.observations
-            ]
+            data["observations"] = [obs.model_dump(mode="json") for obs in self.observations]
         return data
 
 
@@ -538,9 +532,7 @@ class ScoringResult:
         return _merge_spans(
             [
                 (span.start_ms, span.end_ms)
-                for span in (
-                    self.failed_spans + self.unscanned_spans + self.cancelled_spans
-                )
+                for span in (self.failed_spans + self.unscanned_spans + self.cancelled_spans)
             ]
         )
 
@@ -554,8 +546,7 @@ class ScoringResult:
             "error": self.error,
             "usage": self.usage.to_dict(),
             "windows": [
-                window.to_dict(include_observations=include_observations)
-                for window in self.windows
+                window.to_dict(include_observations=include_observations) for window in self.windows
             ],
             "provider_calls": [call.to_dict() for call in self.provider_calls],
             "failed_window_indices": list(self.failed_window_indices),
@@ -567,9 +558,7 @@ class ScoringResult:
             "observation_count": len(self.observations),
         }
         if include_observations:
-            data["observations"] = [
-                obs.model_dump(mode="json") for obs in self.observations
-            ]
+            data["observations"] = [obs.model_dump(mode="json") for obs in self.observations]
         return data
 
 
@@ -809,9 +798,17 @@ def score_windows(
     if isinstance(concurrency, bool) or not isinstance(concurrency, int) or concurrency < 1:
         raise ValueError("concurrency must be a positive integer")
     effective_concurrency = min(concurrency, CONCURRENCY_LIMIT)
-    if isinstance(frame_max_width, bool) or not isinstance(frame_max_width, int) or frame_max_width < 1:
+    if (
+        isinstance(frame_max_width, bool)
+        or not isinstance(frame_max_width, int)
+        or frame_max_width < 1
+    ):
         raise ValueError("frame_max_width must be a positive integer")
-    if not isinstance(poll_interval_s, (int, float)) or isinstance(poll_interval_s, bool) or poll_interval_s <= 0:
+    if (
+        not isinstance(poll_interval_s, (int, float))
+        or isinstance(poll_interval_s, bool)
+        or poll_interval_s <= 0
+    ):
         raise ValueError("poll_interval_s must be positive")
     if frame_provider is None:
         if video_path is None:
@@ -836,11 +833,11 @@ def score_windows(
         raise ValueError("adapter_version must be a non-empty string")
 
     active_budget = (
-        budget
-        if budget is not None
-        else Budget(max_requests, reserve_fraction=reserve_fraction)
+        budget if budget is not None else Budget(max_requests, reserve_fraction=reserve_fraction)
     )
-    backoff = backoff_policy if backoff_policy is not None else BackoffPolicy(max_retries=max_retries)
+    backoff = (
+        backoff_policy if backoff_policy is not None else BackoffPolicy(max_retries=max_retries)
+    )
     if not isinstance(backoff, BackoffPolicy):
         raise TypeError("backoff_policy must be a BackoffPolicy instance")
     if isinstance(max_retries, bool) or not isinstance(max_retries, int) or max_retries < 0:
@@ -862,8 +859,7 @@ def score_windows(
 
     def _labels_for(spec: WindowSpec) -> tuple[str, ...]:
         return tuple(
-            label_for_frame(i, frame.pts_ms)
-            for i, frame in enumerate(spec.frames, start=1)
+            label_for_frame(i, frame.pts_ms) for i, frame in enumerate(spec.frames, start=1)
         )
 
     def _base_result(spec: WindowSpec, status: str) -> WindowResult:
@@ -1017,7 +1013,9 @@ def score_windows(
                     with cache_lock:
                         cached_value = cache.get(cache_key)
                 except Exception as exc:  # noqa: BLE001
-                    logger.warning("cache get failed for %s (%s)", spec.window_id, type(exc).__name__)
+                    logger.warning(
+                        "cache get failed for %s (%s)", spec.window_id, type(exc).__name__
+                    )
                 normalized_cached = coerce_cached_response(cached_value)
                 if normalized_cached is not None:
                     if cancel_ev.is_set():
@@ -1478,9 +1476,7 @@ def score_windows(
         (w.start_ms, w.end_ms) for w in final_windows if w.status == "cancelled"
     )
     usage_snapshot = tracker.snapshot()
-    partial = status in ("partial", "cancelled") or (
-        status == "failed" and bool(ok_windows)
-    )
+    partial = status in ("partial", "cancelled") or (status == "failed" and bool(ok_windows))
     scoring_result = ScoringResult(
         run_id=resolved_run_id,
         status=status,

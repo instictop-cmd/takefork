@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "origin": "sample_hand_labeled",
+  "project_title": "Staged waitlist retry",
+  "task": "Join the waitlist",
+  "success_cue": "A confirmation says I joined",
+  "pair": {
+    "id": "pair-a-b",
+    "left": "a",
+    "right": "b",
+    "offset_ms": 2000,
+    "caption_left": "Couldn't join",
+    "caption_right": "You're on the list.",
+    "match_similarity": 0.96,
+    "match_evidence": [
+      "Both attempts show the same waitlist form and press the same 'Join the waitlist' button after typing demo@example.test (hand-labeled).",
+      "Action anchors 8000 ms and 26000 ms differ by 18000 ms, matching the 18000 ms attempt-start spacing plus the shared 2000 ms offset.",
+      "At shared +2000 ms, attempt A shows the error at 10000 ms and attempt B shows the success at 28000 ms.",
+      "Hand-labeled fixture values for offline replay; no model was called."
+    ],
+    "confirmed": true
+  },
+  "attempts": {
+    "a": {
+      "evidence_label": "Couldn't join. Try again.",
+      "explanation": "Attempt A enters demo@example.test, presses Join at about 8 s, shows a pending progress indicator, then clearly displays \"Couldn't join. Try again.\" at about 9.2 s. The form is reset at about 13.7 s.",
+      "uncertainty": "Low: staged take with hand-labeled timings. The capture script logged the Join click at 8043.5 ms; the error panel is measured on screen from 9233 ms in the final video, 767 ms before the hand-labeled 10000 ms sample. Screen-only footage cannot establish a backend cause."
+    },
+    "b": {
+      "evidence_label": "You're on the list.",
+      "explanation": "Attempt B repeats the same form entry from 18 s, presses Join at about 26 s, shows the pending progress indicator, then clearly displays \"You're on the list.\" at about 27.2 s.",
+      "uncertainty": "Low: staged take with hand-labeled timings. The capture script logged the Join click at 26042.6 ms; the success panel is measured on screen from 27233 ms in the final video, 767 ms before the hand-labeled 28000 ms sample."
+    }
+  }
+}

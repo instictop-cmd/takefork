@@ -5,20 +5,20 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from media_helpers import (
     FFPROBE,
     decode_frame_indices,
     decode_raw_gray,
     run_cmd,
 )
+
+from takefork.media import export as export_mod
 from takefork.media import (
-    render_clip,
     make_review_proxy,
     needs_review_proxy,
     probe_media,
+    render_clip,
 )
-from takefork.media import export as export_mod
 from takefork.media import proxy as proxy_mod
 from takefork.media.errors import (
     CollisionError,
@@ -58,11 +58,7 @@ def _assert_faststart(path: Path) -> None:
 
 
 def _expected_indices(source: Path, start_ms: int, end_ms: int) -> list[int]:
-    return [
-        index
-        for index, pts in enumerate(frame_pts_ms(source))
-        if start_ms <= pts < end_ms
-    ]
+    return [index for index, pts in enumerate(frame_pts_ms(source)) if start_ms <= pts < end_ms]
 
 
 def _assert_silent_h264_mp4(path: Path) -> None:
@@ -130,7 +126,9 @@ def test_review_proxy_preserves_vfr_timing(media_fixtures, tmp_path):
 
 def test_review_proxy_downscales_bounded_and_handles_collisions(media_fixtures, tmp_path):
     dest = tmp_path / "small.mp4"
-    make_review_proxy(media_fixtures.counter, dest, probe_media(media_fixtures.counter), max_long_side=64)
+    make_review_proxy(
+        media_fixtures.counter, dest, probe_media(media_fixtures.counter), max_long_side=64
+    )
     probe = probe_media(dest)
     assert (probe.width, probe.height) == (64, 36)
     original = dest.read_bytes()

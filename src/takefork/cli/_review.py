@@ -61,13 +61,9 @@ def serve_review(
 ) -> int:
     def on_ready(base_url: str) -> None:
         root_url = base_url if base_url.endswith("/") else base_url + "/"
-        url = (
-            f"{root_url}p/{quote(project_id, safe='')}" if project_id else root_url
-        )
+        url = f"{root_url}p/{quote(project_id, safe='')}" if project_id else root_url
         _io.out_line(url)
-        _io.err_line(
-            "Review server is bound to 127.0.0.1 only. Press Ctrl-C to stop."
-        )
+        _io.err_line("Review server is bound to 127.0.0.1 only. Press Ctrl-C to stop.")
         if open_browser:
             try:
                 opened = webbrowser.open(url)
@@ -76,9 +72,7 @@ def serve_review(
                         "Warning: could not open a browser automatically; open the URL above."
                     )
             except Exception as exc:  # pragma: no cover - platform dependent
-                _io.err_line(
-                    f"Warning: could not open a browser automatically: {exc}"
-                )
+                _io.err_line(f"Warning: could not open a browser automatically: {exc}")
 
     try:
         _run_server(service, port=int(port), on_ready=on_ready)

@@ -90,7 +90,10 @@ class TestDeriveReviewEdgeCases:
         baseline = derive_review(
             project=project(10000, Mode.LIVE),
             observations=obs,
-            included_spans=[TimeRange(start_ms=0, end_ms=4000), TimeRange(start_ms=6000, end_ms=10000)],
+            included_spans=[
+                TimeRange(start_ms=0, end_ms=4000),
+                TimeRange(start_ms=6000, end_ms=10000),
+            ],
             unscanned_spans=[TimeRange(start_ms=6000, end_ms=8000)],
             skipped_intervals=[TimeRange(start_ms=2000, end_ms=2500)],
         )
@@ -169,7 +172,10 @@ class TestReconcileValid:
         doc = base_doc()
         doc = step(doc, UseForDemoAction(attempt_id="a"))
         doc = step(doc, MoveAnchorAction(attempt_id="a", anchor_ms=7000))
-        doc = step(doc, CreateAttemptAction(start_ms=33000, end_ms=35500, anchor_ms=34000, outcome="success"))
+        doc = step(
+            doc,
+            CreateAttemptAction(start_ms=33000, end_ms=35500, anchor_ms=34000, outcome="success"),
+        )
         doc = step(doc, SplitAction(attempt_id="b", at_ms=25000))
         doc = step(doc, NeedsReviewAction(attempt_id="b", needs_review=True, reason="check cut"))
         doc = step(doc, UpdatePairAction(left="a", right="c", offset_ms=1000))
@@ -182,7 +188,10 @@ class TestReconcileValid:
         assert reconciled.snapshots == []
         assert len(reconciled.edits) == len(doc.edits)  # history retained
         # Effective state matches manual decisions.
-        assert [(a.id, a.start_ms, a.end_ms, a.anchor_ms, a.outcome.value) for a in reconciled.state.attempts] == [
+        assert [
+            (a.id, a.start_ms, a.end_ms, a.anchor_ms, a.outcome.value)
+            for a in reconciled.state.attempts
+        ] == [
             ("a", 0, 14000, 7000, "error"),
             ("b", 18000, 25000, None, "unknown"),
             ("d", 25000, 32000, 26000, "success"),
@@ -193,7 +202,11 @@ class TestReconcileValid:
         assert attempt(reconciled, "b").review_status is ReviewStatus.NEEDS_REVIEW
         assert attempt(reconciled, "b").review_reason == "check cut"
         assert reconciled.state.demo is not None
-        assert (reconciled.state.demo.attempt_id, reconciled.state.demo.start_ms, reconciled.state.demo.end_ms) == (
+        assert (
+            reconciled.state.demo.attempt_id,
+            reconciled.state.demo.start_ms,
+            reconciled.state.demo.end_ms,
+        ) == (
             "a",
             0,
             14000,
@@ -235,7 +248,10 @@ class TestReconcileValid:
 class TestReconcileConflicts:
     def test_invalidated_manual_attempt_becomes_preserved_conflict(self) -> None:
         doc = base_doc()
-        doc = step(doc, CreateAttemptAction(start_ms=33000, end_ms=35500, anchor_ms=34000, outcome="success"))
+        doc = step(
+            doc,
+            CreateAttemptAction(start_ms=33000, end_ms=35500, anchor_ms=34000, outcome="success"),
+        )
         # Read-only manual split produces a second manual attempt beyond 30s too.
         doc = step(doc, SplitAction(attempt_id="b", at_ms=25000))
         doc = step(doc, UpdatePairAction(left="a", right="c"))
@@ -287,7 +303,9 @@ class TestReconcileConflicts:
         # Manual attempt whose range spans an excluded gap in the new baseline.
         doc = step(
             doc,
-            CreateAttemptAction(start_ms=13000, end_ms=19000, anchor_ms=14000, outcome="error", outcome_ms=15000),
+            CreateAttemptAction(
+                start_ms=13000, end_ms=19000, anchor_ms=14000, outcome="error", outcome_ms=15000
+            ),
         )
         new_baseline = canonical_sample_baseline(
             project(36000),

@@ -89,8 +89,7 @@ def format_ms(value: int) -> str:
 def format_range(start_ms: int, end_ms: int) -> str:
     """Format a half-open source range with timecodes and raw milliseconds."""
     return (
-        f"{format_timecode(start_ms)}–{format_timecode(end_ms)} "
-        f"({int(start_ms)}–{int(end_ms)} ms)"
+        f"{format_timecode(start_ms)}–{format_timecode(end_ms)} ({int(start_ms)}–{int(end_ms)} ms)"
     )
 
 
@@ -146,7 +145,7 @@ def _sample_default_task_cue() -> tuple[str | None, str | None]:
         from takefork import paths
 
         meta_path = paths.sample_data_dir() / "sample_meta.json"
-        with open(meta_path, "r", encoding="utf-8") as handle:
+        with open(meta_path, encoding="utf-8") as handle:
             data = json.load(handle)
         if isinstance(data, dict):
             task = data.get("task")
@@ -322,7 +321,9 @@ def build_report(
         "and evidence of what went differently, and links each statement to source timestamps."
     )
     lines.append("")
-    duration_text = format_ms(review.project.duration_ms) if review.project.duration_ms else "Not reported"
+    duration_text = (
+        format_ms(review.project.duration_ms) if review.project.duration_ms else "Not reported"
+    )
     lines.append(
         f"**{md_escape(mode_label)}** · Origin: {_origin_label(review)} · "
         f"Revision: {int(revision_value(review))} · Recording: {duration_text}"
@@ -346,7 +347,9 @@ def build_report(
     lines.append("## Observed result")
     lines.append("")
     if review.attempts:
-        lines.append("| Attempt | Outcome | Source range | Action anchor | Outcome observed | Review status |")
+        lines.append(
+            "| Attempt | Outcome | Source range | Action anchor | Outcome observed | Review status |"
+        )
         lines.append("| --- | --- | --- | --- | --- | --- |")
         for attempt in review.attempts:
             lines.append(
@@ -388,7 +391,7 @@ def build_report(
         for attempt in review.attempts:
             extras: list[str] = []
             if attempt.evidence_label:
-                extras.append(f"label \"{md_escape(attempt.evidence_label)}\"")
+                extras.append(f'label "{md_escape(attempt.evidence_label)}"')
             if attempt.explanation:
                 extras.append(md_escape(attempt.explanation))
             if attempt.explanation or attempt.evidence_label:
@@ -442,9 +445,7 @@ def build_report(
         lines.append(
             f"- **Source clocks at the difference:** left {left_clocks}; right {right_clocks}"
         )
-        caption_left = (
-            f'"{md_escape(pair.caption_left)}"' if pair.caption_left else "Not provided"
-        )
+        caption_left = f'"{md_escape(pair.caption_left)}"' if pair.caption_left else "Not provided"
         caption_right = (
             f'"{md_escape(pair.caption_right)}"' if pair.caption_right else "Not provided"
         )
@@ -556,7 +557,9 @@ def build_report(
             )
         else:
             lines.append("- **Provider usage:** Not reported")
-    lines.append(f"- **Included spans:** {_span_list_text(review.included_spans) if review.included_spans else 'Not reported'}")
+    lines.append(
+        f"- **Included spans:** {_span_list_text(review.included_spans) if review.included_spans else 'Not reported'}"
+    )
     lines.append(f"- **Excluded spans:** {_span_list_text(review.excluded_spans)}")
     unscanned_spans = list(review.unscanned_spans) or list(analysis.unscanned_spans)
     scanned_spans = list(analysis.scanned_spans)
@@ -571,7 +574,9 @@ def build_report(
     )
     lines.append(f"- **Unscanned spans:** {_span_list_text(unscanned_spans)}")
     if analysis.skipped_intervals:
-        lines.append(f"- **Skipped intervals:** {_span_list_text(list(analysis.skipped_intervals))}")
+        lines.append(
+            f"- **Skipped intervals:** {_span_list_text(list(analysis.skipped_intervals))}"
+        )
     if analysis.error:
         lines.append(f"- **Recorded analysis note:** {md_escape(analysis.error)}")
     lines.append("")
@@ -583,9 +588,7 @@ def build_report(
     lines.append("")
     effective_edits = [edit for edit in review.edits if not edit.undone]
     manual_attempts = [
-        attempt
-        for attempt in review.attempts
-        if attempt.manual or attempt.origin == Origin.MANUAL
+        attempt for attempt in review.attempts if attempt.manual or attempt.origin == Origin.MANUAL
     ]
     manual_outputs: list[tuple[str, OutputSpec]] = []
     if review.demo is not None and review.demo.origin == Origin.MANUAL:
@@ -604,9 +607,7 @@ def build_report(
             lines.append("")
             for edit in effective_edits:
                 actor = f" (actor: {md_escape(edit.actor)})" if edit.actor else ""
-                lines.append(
-                    f"- Revision {int(edit.revision)}: {md_escape(edit.summary)}{actor}"
-                )
+                lines.append(f"- Revision {int(edit.revision)}: {md_escape(edit.summary)}{actor}")
             lines.append("")
         if manual_attempts:
             lines.append("### Manually corrected attempts")
@@ -686,12 +687,8 @@ def build_report(
                 f"- Attempt {_safe_id_text(attempt.id)} uncertainty: {md_escape(attempt.uncertainty)}"
             )
         if attempt.review_status == ReviewStatus.NEEDS_REVIEW:
-            reason = (
-                f" — {md_escape(attempt.review_reason)}" if attempt.review_reason else ""
-            )
-            lines.append(
-                f"- Attempt {_safe_id_text(attempt.id)} is marked needs review{reason}."
-            )
+            reason = f" — {md_escape(attempt.review_reason)}" if attempt.review_reason else ""
+            lines.append(f"- Attempt {_safe_id_text(attempt.id)} is marked needs review{reason}.")
     if pair is None:
         lines.append("- No comparison pair is available, so no paired difference is claimed.")
     else:
@@ -763,7 +760,9 @@ def _first_difference_text(
     left_outcome = _outcome_value(left_attempt)
     right_outcome = _outcome_value(right_attempt)
     if left_outcome != right_outcome:
-        detail = f"outcomes differ (left {md_escape(left_outcome)}, right {md_escape(right_outcome)})"
+        detail = (
+            f"outcomes differ (left {md_escape(left_outcome)}, right {md_escape(right_outcome)})"
+        )
     elif left_outcome != "unknown" and left_outcome == right_outcome:
         detail = f"first differing observed state at shared {format_offset(pair.offset_ms)}"
     else:

@@ -96,10 +96,14 @@ def harness_factory(tmp_path, web_dir):
     created: list[ApiHarness] = []
     counter = {"port": 8765}
 
-    def make(service: TakeForkService, *, web: Path | None = None, token: str | None = None) -> ApiHarness:
+    def make(
+        service: TakeForkService, *, web: Path | None = None, token: str | None = None
+    ) -> ApiHarness:
         port = counter["port"]
         counter["port"] += 1
-        harness = ApiHarness(service, web_dir=web if web is not None else web_dir, port=port, session_token=token)
+        harness = ApiHarness(
+            service, web_dir=web if web is not None else web_dir, port=port, session_token=token
+        )
         created.append(harness)
         return harness
 

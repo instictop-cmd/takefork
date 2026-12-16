@@ -131,9 +131,7 @@ def test_doctor_real_environment(cli, isolated_env, no_network, monkeypatch):
         assert label in result.stdout, f"doctor output missing {label}"
     assert "PASS" in result.stdout
     assert "INFO" in result.stdout
-    probe_files = [
-        p.name for p in isolated_env.iterdir() if p.name.startswith(".takefork-doctor-")
-    ]
+    probe_files = [p.name for p in isolated_env.iterdir() if p.name.startswith(".takefork-doctor-")]
     assert probe_files == []
     if _ui_ready():
         assert result.exit_code == 0, result.stdout
@@ -249,9 +247,7 @@ def test_query_real_table_and_zero_hits(cli, sample_ready, no_network):
     assert "00:10.000" in table.stdout
     assert "error=" in table.stdout
 
-    zero = cli(
-        ["query", "sample", "--where", "waiting >= 0.99", "--format", "json"]
-    )
+    zero = cli(["query", "sample", "--where", "waiting >= 0.99", "--format", "json"])
     assert zero.exit_code == 0, zero.stderr
     assert zero.stderr == ""
     data = json.loads(zero.stdout)
@@ -285,9 +281,7 @@ def test_query_real_errors_are_clean_exit_two(cli, sample_ready, no_network):
 # ---------------------------------------------------------------------------
 
 
-def test_analyse_real_no_key_exits_three_and_creates_nothing(
-    cli, isolated_env, no_network
-):
+def test_analyse_real_no_key_exits_three_and_creates_nothing(cli, isolated_env, no_network):
     recording = paths.sample_data_dir() / "recording.mp4"
     result = cli(
         [
@@ -427,7 +421,10 @@ def test_review_real_server_serves_project_and_shuts_down(cli, isolated_env):
     )
     try:
         url = _read_line_with_timeout(proc.stdout, timeout=25).strip()
-        assert url.startswith("http://127.0.0.1:"), (url, proc.stderr.read() if proc.poll() is not None else "")
+        assert url.startswith("http://127.0.0.1:"), (
+            url,
+            proc.stderr.read() if proc.poll() is not None else "",
+        )
         assert url.endswith("/p/sample")
         assert "?" not in url and "#" not in url and "token" not in url.lower()
         base = url[: -len("/p/sample")]
@@ -616,9 +613,9 @@ def test_export_real_canonical_sample_end_to_end(cli, isolated_env, tmp_path, mo
         assert (out / rel).is_file(), rel
         assert rel in result.stdout
         assert _sha256(out / rel) in result.stdout
-    assert sorted(
-        str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()
-    ) == sorted(expected)
+    assert sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file()) == sorted(
+        expected
+    )
     assert [p for p in out.iterdir() if p.name.startswith(".takefork")] == []
 
     # Clips decode; expected ranges and silence.
@@ -647,8 +644,20 @@ def test_export_real_canonical_sample_end_to_end(cli, isolated_env, tmp_path, mo
     assert [a["id"] for a in manifest["attempts"]] == ["a", "b"]
     attempt_a = next(a for a in manifest["attempts"] if a["id"] == "a")
     attempt_b = next(a for a in manifest["attempts"] if a["id"] == "b")
-    assert (attempt_a["start_ms"], attempt_a["end_ms"], attempt_a["anchor_ms"], attempt_a["outcome_ms"], attempt_a["outcome"]) == (0, 14000, 8000, 10000, "error")
-    assert (attempt_b["start_ms"], attempt_b["end_ms"], attempt_b["anchor_ms"], attempt_b["outcome_ms"], attempt_b["outcome"]) == (18000, 32000, 26000, 28000, "success")
+    assert (
+        attempt_a["start_ms"],
+        attempt_a["end_ms"],
+        attempt_a["anchor_ms"],
+        attempt_a["outcome_ms"],
+        attempt_a["outcome"],
+    ) == (0, 14000, 8000, 10000, "error")
+    assert (
+        attempt_b["start_ms"],
+        attempt_b["end_ms"],
+        attempt_b["anchor_ms"],
+        attempt_b["outcome_ms"],
+        attempt_b["outcome"],
+    ) == (18000, 32000, 26000, 28000, "success")
     assert manifest["pair"] == {"left": "a", "right": "b", "offset_ms": 2000}
     assert manifest["outputs"] == [
         {"file": "demo.mp4", "source": "b", "range_ms": [18000, 32000]},
@@ -754,9 +763,7 @@ def test_export_real_report_only_and_demo_only(cli, isolated_env, tmp_path):
     assert seed.exit_code == 0, seed.stderr
 
     report_out = tmp_path / "report-only"
-    result = cli(
-        ["export", "sample", "--report", "--json", "--out", str(report_out)]
-    )
+    result = cli(["export", "sample", "--report", "--json", "--out", str(report_out)])
     assert result.exit_code == 0, result.stderr
     data = json.loads(result.stdout)
     assert {item["file"] for item in data["files"]} == {"report.md", "manifest.json"}
@@ -787,9 +794,7 @@ def test_export_real_report_only_and_demo_only(cli, isolated_env, tmp_path):
     assert not (no_manifest_out / "manifest.json").exists()
 
     demo_out = tmp_path / "demo-only"
-    result = cli(
-        ["export", "sample", "--demo", "--no-manifest", "--json", "--out", str(demo_out)]
-    )
+    result = cli(["export", "sample", "--demo", "--no-manifest", "--json", "--out", str(demo_out)])
     assert result.exit_code == 0, result.stderr
     demo_data = json.loads(result.stdout)
     assert [item["file"] for item in demo_data["files"]] == ["demo.mp4"]

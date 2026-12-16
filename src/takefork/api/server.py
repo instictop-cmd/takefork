@@ -378,11 +378,7 @@ def create_app(
                     if event.seq <= cursor:
                         continue
                     cursor = event.seq
-                    yield (
-                        f"id: {event.seq}\n"
-                        f"event: job\n"
-                        f"data: {event.model_dump_json()}\n\n"
-                    )
+                    yield (f"id: {event.seq}\nevent: job\ndata: {event.model_dump_json()}\n\n")
                     last_write = time.monotonic()
                 job = await run_in_threadpool(service.get_job, job_id)
                 if job.status in TERMINAL_JOB_STATUSES:
@@ -391,11 +387,7 @@ def create_app(
                         if event.seq <= cursor:
                             continue
                         cursor = event.seq
-                        yield (
-                            f"id: {event.seq}\n"
-                            f"event: job\n"
-                            f"data: {event.model_dump_json()}\n\n"
-                        )
+                        yield (f"id: {event.seq}\nevent: job\ndata: {event.model_dump_json()}\n\n")
                     break
                 if time.monotonic() - last_write >= 10.0:
                     yield ": keep-alive\n\n"
@@ -514,8 +506,7 @@ def create_app(
         basename = PurePosixPath(meta.filename).name or "download"
         ascii_name = _safe_ascii_filename(basename)
         disposition = (
-            f'attachment; filename="{ascii_name}"; '
-            f"filename*=UTF-8''{quote(basename, safe='')}"
+            f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(basename, safe='')}"
         )
         headers = {
             "Content-Disposition": disposition,
@@ -628,9 +619,7 @@ def create_app(
             path.startswith("assets/")
             and re.search(r"[-.][A-Za-z0-9_]{6,}\.[A-Za-z0-9]+$", PurePosixPath(path).name)
         )
-        cache_control = (
-            "private, max-age=31536000, immutable" if is_hashed_asset else "no-cache"
-        )
+        cache_control = "private, max-age=31536000, immutable" if is_hashed_asset else "no-cache"
         return FileResponse(
             path=resolved,
             media_type=media_type,

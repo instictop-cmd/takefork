@@ -190,9 +190,7 @@ class JobRecord(TFModel):
 
 def _plain_state(state: ReviewState) -> ReviewState:
     data = state.model_dump(mode="python")
-    return ReviewState.model_validate(
-        {name: data[name] for name in ReviewState.model_fields}
-    )
+    return ReviewState.model_validate({name: data[name] for name in ReviewState.model_fields})
 
 
 def _normalize_document(document: ReviewDocument) -> ReviewDocument:
@@ -574,7 +572,9 @@ class Store:
         return {
             "db_path": str(self.db_path),
             "applied": [record.as_dict() for record in applied],
-            "pending": [item.filename for item in available if item.version not in applied_versions],
+            "pending": [
+                item.filename for item in available if item.version not in applied_versions
+            ],
         }
 
     def backup(self, dest: str | Path | None = None) -> Path:
@@ -634,7 +634,13 @@ class Store:
                 base.update(dict(project))
             else:
                 base.update(project.model_dump(mode="python"))
-                for extra_name in ("source_path", "media_metadata", "task", "success_cue", "plan_hash"):
+                for extra_name in (
+                    "source_path",
+                    "media_metadata",
+                    "task",
+                    "success_cue",
+                    "plan_hash",
+                ):
                     if hasattr(project, extra_name):
                         base[extra_name] = getattr(project, extra_name)
                 if isinstance(project, ProjectRecord):
@@ -757,9 +763,7 @@ class Store:
         }
         unknown = set(fields) - allowed
         if unknown:
-            raise StoreError(
-                f"unknown project field(s): {sorted(unknown)}", code="invalid_input"
-            )
+            raise StoreError(f"unknown project field(s): {sorted(unknown)}", code="invalid_input")
         if not fields:
             return self.get_project(project_id)  # type: ignore[return-value]
         updates: dict[str, Any] = {}
@@ -836,11 +840,15 @@ class Store:
                 )
             except ValidationError as exc:
                 raise StoreError(f"invalid detector in plan: {exc}", code="invalid_input") from exc
-        d_hash = data.get("detector_hash") or (compute_detector_hash(detectors) if detectors else "")
+        d_hash = data.get("detector_hash") or (
+            compute_detector_hash(detectors) if detectors else ""
+        )
         included = _span_list(data.get("included_spans", []))
         excluded = _span_list(data.get("excluded_spans", []))
         unscanned = _span_list(data.get("unscanned_spans", []))
-        request_data = jsonable(dict(request)) if request is not None else jsonable(data.get("request") or {})
+        request_data = (
+            jsonable(dict(request)) if request is not None else jsonable(data.get("request") or {})
+        )
         now = utc_now()
         with self._write() as conn:
             project_row = conn.execute(
@@ -982,10 +990,17 @@ class Store:
         now = created_at or utc_now()
         started = started_at if started_at is not None else now
         settings = jsonable(dict(analysis_settings or {}))
-        usage_data = usage.model_dump(mode="json") if isinstance(usage, Usage) else jsonable(dict(usage or {}))
+        usage_data = (
+            usage.model_dump(mode="json")
+            if isinstance(usage, Usage)
+            else jsonable(dict(usage or {}))
+        )
         coverage_data = jsonable(dict(coverage or {}))
         with self._write() as conn:
-            if conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone() is None:
+            if (
+                conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone()
+                is None
+            ):
                 raise NotFoundError(
                     f"project '{project_id}' not found", details={"project_id": project_id}
                 )
@@ -1124,9 +1139,7 @@ class Store:
     ) -> int:
         items = list(observations)
         with self._write() as conn:
-            run_row = conn.execute(
-                "SELECT project_id FROM runs WHERE id = ?", (run_id,)
-            ).fetchone()
+            run_row = conn.execute("SELECT project_id FROM runs WHERE id = ?", (run_id,)).fetchone()
             if run_row is None:
                 raise NotFoundError(f"run '{run_id}' not found", details={"run_id": run_id})
             if not items:
@@ -1136,9 +1149,7 @@ class Store:
             rows: list[tuple[Any, ...]] = []
             for index, item in enumerate(items):
                 data = (
-                    item.model_dump(mode="python")
-                    if isinstance(item, Observation)
-                    else dict(item)
+                    item.model_dump(mode="python") if isinstance(item, Observation) else dict(item)
                 )
                 data["run_id"] = run_id
                 if data.get("id") is None:
@@ -1320,7 +1331,9 @@ class Store:
                     attempt.review_status.value,
                     attempt.review_reason,
                     attempt.evidence_label,
-                    json_dumps(attempt.evidence_range) if attempt.evidence_range is not None else None,
+                    json_dumps(attempt.evidence_range)
+                    if attempt.evidence_range is not None
+                    else None,
                     json_dumps(attempt.evidence_observation_ids),
                     attempt.task_tag,
                     attempt.explanation,
@@ -1409,7 +1422,10 @@ class Store:
             raise StoreError(f"invalid attempt: {exc}", code="invalid_input") from exc
         now = utc_now()
         with self._write() as conn:
-            if conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone() is None:
+            if (
+                conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone()
+                is None
+            ):
                 raise NotFoundError(
                     f"project '{project_id}' not found", details={"project_id": project_id}
                 )
@@ -1447,7 +1463,10 @@ class Store:
             raise StoreError(f"invalid pair: {exc}", code="invalid_input") from exc
         now = utc_now()
         with self._write() as conn:
-            if conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone() is None:
+            if (
+                conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone()
+                is None
+            ):
                 raise NotFoundError(
                     f"project '{project_id}' not found", details={"project_id": project_id}
                 )
@@ -1511,9 +1530,7 @@ class Store:
                 else json_dumps(doc.baseline)
             )
             new_json = (
-                json_dumps(snapshot.new_state)
-                if snapshot is not None
-                else json_dumps(doc.state)
+                json_dumps(snapshot.new_state) if snapshot is not None else json_dumps(doc.state)
             )
             conn.execute(
                 "INSERT INTO edits (project_id, edit_id, revision, actor, action_kind, "
@@ -1652,7 +1669,10 @@ class Store:
             )
         now = utc_now()
         with self._write() as conn:
-            if conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone() is None:
+            if (
+                conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone()
+                is None
+            ):
                 raise NotFoundError(
                     f"project '{project_id}' not found", details={"project_id": project_id}
                 )
@@ -1664,9 +1684,7 @@ class Store:
                         details={"project_id": project_id},
                     )
                 conn.execute("DELETE FROM edits WHERE project_id = ?", (project_id,))
-                conn.execute(
-                    "DELETE FROM review_documents WHERE project_id = ?", (project_id,)
-                )
+                conn.execute("DELETE FROM review_documents WHERE project_id = ?", (project_id,))
             self._insert_document_row(conn, doc, created_at=now, updated_at=now)
             self._persist_edits(conn, project_id, doc)
             self._sync_attempts_pairs(conn, project_id, doc.state, now)
@@ -1736,7 +1754,9 @@ class Store:
                 conn, doc, expected_revision=current, updated_at=timestamp
             )
             if not ok:
-                raise StaleRevisionError(expected_revision if expected_revision is not None else doc.revision, current)
+                raise StaleRevisionError(
+                    expected_revision if expected_revision is not None else doc.revision, current
+                )
             self._persist_edits(conn, doc.project_id, doc)
             self._sync_attempts_pairs(conn, doc.project_id, doc.state, timestamp)
             conn.execute(
@@ -1884,7 +1904,10 @@ class Store:
         """Reconcile a fresh baseline with manual edits, preserving conflicts."""
         timestamp = now or utc_now()
         with self._write() as conn:
-            if conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone() is None:
+            if (
+                conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone()
+                is None
+            ):
                 raise NotFoundError(
                     f"project '{project_id}' not found", details={"project_id": project_id}
                 )
@@ -1956,10 +1979,15 @@ class Store:
         try:
             ExportStatus(status_value)
         except ValueError as exc:
-            raise StoreError(f"invalid export status '{status_value}'", code="invalid_input") from exc
+            raise StoreError(
+                f"invalid export status '{status_value}'", code="invalid_input"
+            ) from exc
         coerced_files = _coerce_export_files(files, eid)
         with self._write() as conn:
-            if conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone() is None:
+            if (
+                conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone()
+                is None
+            ):
                 raise NotFoundError(
                     f"project '{project_id}' not found", details={"project_id": project_id}
                 )
@@ -2043,7 +2071,9 @@ class Store:
         try:
             ExportStatus(status_value)
         except ValueError as exc:
-            raise StoreError(f"invalid export status '{status_value}'", code="invalid_input") from exc
+            raise StoreError(
+                f"invalid export status '{status_value}'", code="invalid_input"
+            ) from exc
         timestamp = now or utc_now()
         updates: dict[str, Any] = {"status": status_value, "updated_at": timestamp}
         if files is not _UNSET:
@@ -2091,9 +2121,7 @@ class Store:
             return None
         if _is_expired(row["expires_at"], timestamp):
             with self._write() as conn:
-                conn.execute(
-                    "DELETE FROM cache_entries WHERE cache_key = ?", (cache_key,)
-                )
+                conn.execute("DELETE FROM cache_entries WHERE cache_key = ?", (cache_key,))
             return None
         return json_loads(row["payload_json"], None)
 
@@ -2141,13 +2169,9 @@ class Store:
     cache_get = get_cache
     cache_put = put_cache
 
-    def delete_cache(
-        self, cache_key: str | None = None, *, project_id: str | None = None
-    ) -> int:
+    def delete_cache(self, cache_key: str | None = None, *, project_id: str | None = None) -> int:
         if cache_key is None and project_id is None:
-            raise StoreError(
-                "delete_cache requires cache_key or project_id", code="invalid_input"
-            )
+            raise StoreError("delete_cache requires cache_key or project_id", code="invalid_input")
         clauses: list[str] = []
         params: list[Any] = []
         if cache_key is not None:
@@ -2157,9 +2181,7 @@ class Store:
             clauses.append("project_id = ?")
             params.append(project_id)
         with self._write() as conn:
-            cur = conn.execute(
-                "DELETE FROM cache_entries WHERE " + " AND ".join(clauses), params
-            )
+            cur = conn.execute("DELETE FROM cache_entries WHERE " + " AND ".join(clauses), params)
             return cur.rowcount
 
     def list_cache_entries(self, *, kind: str | None = None) -> list[dict[str, Any]]:
@@ -2189,7 +2211,10 @@ class Store:
         jid = job_id or new_id("job")
         now = created_at or utc_now()
         with self._write() as conn:
-            if conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone() is None:
+            if (
+                conn.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone()
+                is None
+            ):
                 raise NotFoundError(
                     f"project '{project_id}' not found", details={"project_id": project_id}
                 )
@@ -2279,9 +2304,7 @@ class Store:
                     list(updates.values()) + [timestamp, job_id],
                 )
             else:
-                conn.execute(
-                    "UPDATE jobs SET updated_at = ? WHERE id = ?", (timestamp, job_id)
-                )
+                conn.execute("UPDATE jobs SET updated_at = ? WHERE id = ?", (timestamp, job_id))
         return self.get_job(job_id)
 
     def append_job_event(
@@ -2336,13 +2359,13 @@ class Store:
             else:
                 ev_skipped = _span_list(base.get("skipped_intervals", []))
             if usage is not None:
-                ev_usage_obj = usage if isinstance(usage, Usage) else Usage.model_validate(dict(usage))
+                ev_usage_obj = (
+                    usage if isinstance(usage, Usage) else Usage.model_validate(dict(usage))
+                )
             elif base.get("usage"):
                 ev_usage_obj = Usage.model_validate(base.get("usage"))
             else:
-                ev_usage_obj = Usage.model_validate(
-                    json_loads(job_row["usage_json"], {}) or {}
-                )
+                ev_usage_obj = Usage.model_validate(json_loads(job_row["usage_json"], {}) or {})
             if error is not _UNSET:
                 ev_error = error
             elif "error" in base:

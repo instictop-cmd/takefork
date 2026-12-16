@@ -44,9 +44,10 @@ import math
 import re
 import subprocess
 import threading
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 from takefork.core.models import (
     CONCURRENCY_LIMIT,
@@ -166,7 +167,7 @@ def _coerce_candidate(value: Any) -> FrameCandidate:
     if hasattr(value, "pts_ms"):
         try:
             return FrameCandidate(
-                pts_ms=int(getattr(value, "pts_ms")),
+                pts_ms=int(value.pts_ms),
                 frame_hash=getattr(value, "frame_hash", None),
                 phash=getattr(value, "phash", None),
                 retained_reason=str(getattr(value, "retained_reason", "periodic")),
@@ -711,9 +712,7 @@ def _decode_probe_samples(
     if not frames:
         return [], []
     if len(raw_pts) != len(frames):
-        raise MediaError(
-            f"Local sampling could not match frame timestamps for '{source.name}'."
-        )
+        raise MediaError(f"Local sampling could not match frame timestamps for '{source.name}'.")
 
     normalized: list[int] = []
     previous_ms = -1

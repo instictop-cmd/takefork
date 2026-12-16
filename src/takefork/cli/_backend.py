@@ -151,7 +151,11 @@ def get_original_source_path(service, project_id: str) -> Path:
                 result = result()
             return Path(result)
     # Fallback: ask the store/repository for the project's stored original path.
-    store = getattr(service, "store", None) or getattr(service, "repository", None) or getattr(service, "repo", None)
+    store = (
+        getattr(service, "store", None)
+        or getattr(service, "repository", None)
+        or getattr(service, "repo", None)
+    )
     if store is not None:
         for method_name in ("get_original_source_path", "original_source_path", "get_source_path"):
             method = getattr(store, method_name, None)

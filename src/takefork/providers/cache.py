@@ -174,17 +174,17 @@ def coerce_cached_response(value: Any) -> CachedWindowResponse | None:
 class ResponseCache(Protocol):
     """Storage protocol implemented by ``MemoryResponseCache`` and SQLite caches."""
 
-    def get(self, key: str) -> CachedWindowResponse | Mapping[str, Any] | None:
-        ...
+    def get(self, key: str) -> CachedWindowResponse | Mapping[str, Any] | None: ...
 
-    def put(self, key: str, response: CachedWindowResponse) -> None:
-        ...
+    def put(self, key: str, response: CachedWindowResponse) -> None: ...
 
 
 class MemoryResponseCache:
     """Thread-safe in-memory cache; copies values on get/put."""
 
-    def __init__(self, initial: Mapping[str, CachedWindowResponse | Mapping[str, Any]] | None = None) -> None:
+    def __init__(
+        self, initial: Mapping[str, CachedWindowResponse | Mapping[str, Any]] | None = None
+    ) -> None:
         self._lock = threading.Lock()
         self._data: dict[str, CachedWindowResponse] = {}
         if initial:
@@ -258,7 +258,9 @@ def _normalize_frame_key(item: Any, position: int = 1) -> FrameKey:
             "each frame must be FrameKey, FrameCandidate-like, mapping with label/frame_hash, "
             "or (label, frame_hash) / (pts_ms, label, frame_hash)"
         )
-    if pts_ms is not None and (isinstance(pts_ms, bool) or not isinstance(pts_ms, int) or pts_ms < 0):
+    if pts_ms is not None and (
+        isinstance(pts_ms, bool) or not isinstance(pts_ms, int) or pts_ms < 0
+    ):
         raise ValueError("frame pts_ms must be a non-negative integer or None")
     if not isinstance(label, str) or not label:
         raise ValueError("frame label must be a non-empty string")
@@ -339,8 +341,7 @@ def make_window_cache_key(
     payload = {
         "cache_schema_version": CACHE_SCHEMA_VERSION,
         "frames": [
-            {"label": frame.label, "frame_hash": frame.frame_hash}
-            for frame in normalized_frames
+            {"label": frame.label, "frame_hash": frame.frame_hash} for frame in normalized_frames
         ],
         "model": model,
         "resolution": resolution,

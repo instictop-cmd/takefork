@@ -147,9 +147,7 @@ def confirmed_success_probabilities(
     return probabilities
 
 
-def clarity_samples(
-    observations: Sequence[Observation], attempt: Attempt
-) -> list[Sample]:
+def clarity_samples(observations: Sequence[Observation], attempt: Attempt) -> list[Sample]:
     """Mean-collapsed clarity samples used for scoring this attempt.
 
     Prefers observations inside the readable success hold; falls back to the
@@ -167,7 +165,9 @@ def clarity_samples(
     return samples
 
 
-def required_outcome_hold(attempt: Attempt, policy: OutcomePolicy = DEFAULT_POLICY) -> list[tuple[int, int]]:
+def required_outcome_hold(
+    attempt: Attempt, policy: OutcomePolicy = DEFAULT_POLICY
+) -> list[tuple[int, int]]:
     """Interval that is never counted as idle for a successful attempt."""
     if attempt.outcome_ms is None:
         return []
@@ -412,7 +412,9 @@ def rank_attempts(
         reason = f"Insufficient inputs for ranking: missing {missing}"
         existing_reason = attempt.review_reason or ""
         combined_reason = (
-            f"{existing_reason}; {reason}" if existing_reason and reason not in existing_reason else reason
+            f"{existing_reason}; {reason}"
+            if existing_reason and reason not in existing_reason
+            else reason
         )
         warnings.append(f"attempt {attempt.id}: {reason}")
         updated[attempt.id] = attempt.model_copy(
@@ -423,8 +425,7 @@ def rank_attempts(
                 "rank_score": None,
                 "recommended": False,
                 "explanation": (
-                    f"Cannot rank: missing {missing}. "
-                    + (attempt.explanation or "")
+                    f"Cannot rank: missing {missing}. " + (attempt.explanation or "")
                 ).strip(),
                 "uncertainty": (
                     f"{attempt.uncertainty or ''} Missing scoring inputs: {missing}."
@@ -449,7 +450,9 @@ def rank_attempts(
                 policy=policy,
             )
             breakdowns[candidate.id] = breakdown
-        if breakdown.eligible and (breakdown.rank_score is not None or breakdown.hand_labeled_fallback):
+        if breakdown.eligible and (
+            breakdown.rank_score is not None or breakdown.hand_labeled_fallback
+        ):
             scored.append((candidate, breakdown))
 
     def sort_key(item: tuple[Attempt, ScoreBreakdown]) -> tuple:

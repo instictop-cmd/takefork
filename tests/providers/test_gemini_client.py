@@ -182,7 +182,9 @@ def test_non_object_payload_raises_response_format_error():
         ("bad", None, False),
     ],
 )
-def test_usage_missing_or_invalid_is_unavailable_never_zero(usage, expected_tokens, expected_available):
+def test_usage_missing_or_invalid_is_unavailable_never_zero(
+    usage, expected_tokens, expected_available
+):
     payload = {"answers": {"f1_error": {"noul": 0.5}}}
     if usage is not None:
         payload["usage"] = usage
@@ -292,7 +294,9 @@ def test_5xx_is_retryable_and_parses_retry_after(status):
 
 
 def test_429_rate_limit_parses_retry_after_seconds_and_date():
-    client = _client_with_status(429, body={"error": "SECRET-RATE-BODY"}, headers={"Retry-After": "7"})
+    client = _client_with_status(
+        429, body={"error": "SECRET-RATE-BODY"}, headers={"Retry-After": "7"}
+    )
     try:
         with pytest.raises(RateLimitError) as info:
             client.send_request(_body())
@@ -346,7 +350,7 @@ def test_non_retryable_status_classification(status, error_type, code):
 
 @pytest.mark.parametrize(
     "raw_content",
-    [b"not json", b"[1, 2, 3]", b'"string"', b"42", b"{\"answers\": "],
+    [b"not json", b"[1, 2, 3]", b'"string"', b"42", b'{"answers": '],
 )
 def test_malformed_200_is_non_retryable_response_format_error(raw_content):
     client = _client_with_status(200, raw_content=raw_content)

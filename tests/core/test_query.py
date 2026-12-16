@@ -29,7 +29,9 @@ from takefork.core.query import (
 AVAILABLE = ["action", "clear", "error", "reset", "success", "task_start", "waiting"]
 
 
-def obs(pts: int, q: str, p: float | None, run: str = "run-1", oid: str | None = None) -> Observation:
+def obs(
+    pts: int, q: str, p: float | None, run: str = "run-1", oid: str | None = None
+) -> Observation:
     return Observation(
         id=oid,
         run_id=run,
@@ -151,14 +153,39 @@ class TestParser:
 class TestDurationParsing:
     @pytest.mark.parametrize(
         ("text", "expected"),
-        [("5s", 5000), ("500ms", 500), ("0s", 0), ("0ms", 0), (250, 250), ("250", 250), (" 5s ", 5000)],
+        [
+            ("5s", 5000),
+            ("500ms", 500),
+            ("0s", 0),
+            ("0ms", 0),
+            (250, 250),
+            ("250", 250),
+            (" 5s ", 5000),
+        ],
     )
     def test_valid(self, text: object, expected: int) -> None:
         assert parse_duration_ms(text) == expected  # type: ignore[arg-type]
 
     @pytest.mark.parametrize(
         "value",
-        ["", "s", "ms", "-5s", "-1", "+5s", "1.5s", "5 s", "5sec", "1m", "nan", "inf", "5S", True, 1.5, None],
+        [
+            "",
+            "s",
+            "ms",
+            "-5s",
+            "-1",
+            "+5s",
+            "1.5s",
+            "5 s",
+            "5sec",
+            "1m",
+            "nan",
+            "inf",
+            "5S",
+            True,
+            1.5,
+            None,
+        ],
     )
     def test_invalid(self, value: object) -> None:
         with pytest.raises(DurationParseError):

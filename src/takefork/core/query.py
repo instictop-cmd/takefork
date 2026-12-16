@@ -167,7 +167,9 @@ def tokenize(text: str) -> list[Token]:
                 i += 1
             raw = text[start:i]
             if raw == "." or raw.endswith("."):
-                raise QueryParseError(f"malformed numeric literal '{raw}'", position=start, query=text)
+                raise QueryParseError(
+                    f"malformed numeric literal '{raw}'", position=start, query=text
+                )
             if i < n and (_is_ident_char(text[i]) or text[i] == "."):
                 # Catches '0.5foo', '1e-2', '0.1.2', etc.
                 j = i
@@ -202,9 +204,7 @@ def tokenize(text: str) -> list[Token]:
                 )
             tokens.append(Token("IDENT", word, start))
             continue
-        raise QueryParseError(
-            f"unexpected character {ch!r}", position=i, query=text
-        )
+        raise QueryParseError(f"unexpected character {ch!r}", position=i, query=text)
     tokens.append(Token("EOF", "", n))
     return tokens
 
@@ -213,7 +213,9 @@ def _parse_number(raw: str, position: int, query: str) -> float:
     try:
         value = float(raw) if "." in raw else int(raw)
     except ValueError as exc:  # pragma: no cover - lexer guarantees digits
-        raise QueryParseError(f"malformed numeric literal '{raw}'", position=position, query=query) from exc
+        raise QueryParseError(
+            f"malformed numeric literal '{raw}'", position=position, query=query
+        ) from exc
     if isinstance(value, bool):  # pragma: no cover - lexer never produces bool
         raise QueryParseError("boolean literals are not allowed", position=position, query=query)
     if not math.isfinite(float(value)):
@@ -289,7 +291,9 @@ class _Parser:
             self.depth += 1
             if self.depth > MAX_NESTING:
                 raise QueryParseError(
-                    f"parentheses nested deeper than {MAX_NESTING}", position=tok.position, query=self.query
+                    f"parentheses nested deeper than {MAX_NESTING}",
+                    position=tok.position,
+                    query=self.query,
                 )
             self.advance()
             node = self.parse_or()
@@ -652,7 +656,11 @@ def run_query(
         run_id=run_id,
     )
 
-    grouped = _observation_scores_by_pts(observations, spans if included_spans is not None or duration_ms is not None else None, run_id)
+    grouped = _observation_scores_by_pts(
+        observations,
+        spans if included_spans is not None or duration_ms is not None else None,
+        run_id,
+    )
 
     matches: list[QueryMatch] = []
     raw_intervals: list[tuple[int, int]] = []

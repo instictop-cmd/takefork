@@ -446,12 +446,14 @@ def test_threshold_and_query_changes_are_local_zero_provider_calls():
     # Local query-style filtering requires no provider traffic either.
     before_calls = calls["n"]
     error_hi = [
-        o for o in second.observations if o.question_id == "error" and o.probability is not None
-        and o.probability >= 0.8
+        o
+        for o in second.observations
+        if o.question_id == "error" and o.probability is not None and o.probability >= 0.8
     ]
     success_ok = [
-        o for o in second.observations if o.question_id == "success" and o.probability is not None
-        and o.probability >= 0.5
+        o
+        for o in second.observations
+        if o.question_id == "success" and o.probability is not None and o.probability >= 0.5
     ]
     assert {o.pts_ms for o in error_hi} == {1000}
     assert {o.pts_ms for o in success_ok} == {3000}

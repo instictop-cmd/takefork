@@ -307,8 +307,7 @@ def make_job_record(
         status=status,
         stage=stage,
         seq=6,
-        usage=usage
-        or Usage(requests=4, retries=1, input_tokens=12000, output_tokens=None),
+        usage=usage or Usage(requests=4, retries=1, input_tokens=12000, output_tokens=None),
         error=error,
         events_count=6,
         total_windows=total_windows,

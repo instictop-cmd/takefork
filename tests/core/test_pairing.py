@@ -40,7 +40,14 @@ def sample_attempts() -> tuple[Attempt, Attempt]:
     return a, b
 
 
-def strong_evidence(left: str = "a", right: str = "b", *, sim: float = 0.9, frames: int = 2, lead: float | None = None) -> PairMatchEvidence:
+def strong_evidence(
+    left: str = "a",
+    right: str = "b",
+    *,
+    sim: float = 0.9,
+    frames: int = 2,
+    lead: float | None = None,
+) -> PairMatchEvidence:
     return PairMatchEvidence(
         left_id=left,
         right_id=right,
@@ -88,9 +95,13 @@ class TestPairCriteria:
         assert pair_attempts(a, b, evidence=ev_ok) is not None
         pair = pair_attempts(a, b, evidence=ev, ignore_lead=True, confirmed=False)
         assert pair is not None and pair.confirmed is False
-        pair2 = pair_attempts(a, b, evidence=strong_evidence(sim=0.9), next_candidate_similarity=0.85)
+        pair2 = pair_attempts(
+            a, b, evidence=strong_evidence(sim=0.9), next_candidate_similarity=0.85
+        )
         assert pair2 is None
-        pair3 = pair_attempts(a, b, evidence=strong_evidence(sim=0.9), next_candidate_similarity=0.8)
+        pair3 = pair_attempts(
+            a, b, evidence=strong_evidence(sim=0.9), next_candidate_similarity=0.8
+        )
         assert pair3 is not None
 
     def test_explicit_match_bypasses_similarity_and_lead(self) -> None:
@@ -117,7 +128,11 @@ class TestPairCriteria:
         )
         assert pair_attempts(a, b, evidence=conflict) is None
         reason_only = PairMatchEvidence(
-            left_id="a", right_id="b", similarity=0.99, explicit=True, context_reason="different task"
+            left_id="a",
+            right_id="b",
+            similarity=0.99,
+            explicit=True,
+            context_reason="different task",
         )
         assert pair_attempts(a, b, evidence=reason_only) is None
         b_other = b.model_copy(update={"task_tag": "delete_account"})
@@ -273,9 +288,7 @@ class TestProposePairs:
 
     def test_explicit_evidence_pairs_without_similarity(self) -> None:
         a, b = sample_attempts()
-        ev = PairMatchEvidence(
-            left_id="a", right_id="b", explicit=True, evidence=["hand-labeled"]
-        )
+        ev = PairMatchEvidence(left_id="a", right_id="b", explicit=True, evidence=["hand-labeled"])
         result = propose_pairs([a, b], [ev])
         assert len(result.pairs) == 1
         assert result.pairs[0].confirmed is True

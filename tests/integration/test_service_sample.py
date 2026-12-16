@@ -63,11 +63,21 @@ def test_sample_load_canonical_offline_and_idempotent(svc, monkeypatch):
     assert r.analysis.usage is None
     a, b = r.attempts
     assert (a.id, a.start_ms, a.end_ms, a.anchor_ms, a.outcome.value, a.outcome_ms) == (
-        "a", 0, 14000, 8000, "error", 10000,
+        "a",
+        0,
+        14000,
+        8000,
+        "error",
+        10000,
     )
     assert (a.evidence_range.start_ms, a.evidence_range.end_ms) == (3000, 13000)
     assert (b.id, b.start_ms, b.end_ms, b.anchor_ms, b.outcome.value, b.outcome_ms) == (
-        "b", 18000, 32000, 26000, "success", 28000,
+        "b",
+        18000,
+        32000,
+        26000,
+        "success",
+        28000,
     )
     pair = r.pairs[0]
     assert (pair.id, pair.left, pair.right, pair.offset_ms) == ("pair-a-b", "a", "b", 2000)
@@ -114,7 +124,7 @@ def test_sample_unavailable_reports_clearly(tmp_path):
 
 
 def test_service_review_edits_undo_and_persistence(svc):
-    r = svc.load_sample("sample")
+    svc.load_sample("sample")
     r1 = svc.patch_review(
         "sample", ReviewPatchRequest(revision=0, action=UseForDemoAction(attempt_id="a"))
     )
@@ -160,7 +170,9 @@ def test_service_review_edits_undo_and_persistence(svc):
         )
     assert invalid.value.code == "invalid_input" and invalid.value.status == 422
     # Observations were not altered by manual edits.
-    assert all(o.origin.value == "sample_hand_labeled" for o in svc.get_observations("sample").observations)
+    assert all(
+        o.origin.value == "sample_hand_labeled" for o in svc.get_observations("sample").observations
+    )
 
 
 def test_query_offline_matches_padding_and_errors(svc):
@@ -342,13 +354,16 @@ def test_delete_preserves_sample_original_and_removes_managed_data(tmp_path):
 
 def test_review_and_exports_before_analysis_are_graceful(tmp_path, small_video):
     svc = TakeForkService(data_dir=tmp_path / "data")
-    created = svc.register_local_source(small_video, project_id="fresh")
+    svc.register_local_source(small_video, project_id="fresh")
     review = svc.get_review("fresh")
     assert review.revision == 0
     assert review.attempts == [] and review.pairs == [] and review.demo is None
     assert review.analysis.status.value == "not_started"
     assert review.included_spans[0].start_ms == 0
-    assert review.source_url == "/v1/projects/fresh/source" or review.source_url == "/v1/projects/fresh/source"
+    assert (
+        review.source_url == "/v1/projects/fresh/source"
+        or review.source_url == "/v1/projects/fresh/source"
+    )
     with pytest.raises(ServiceError) as exc:
         svc.create_export("fresh", ExportRequest(revision=0))
     assert exc.value.code == "no_demo" and exc.value.status == 422

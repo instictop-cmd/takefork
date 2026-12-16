@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import base64
-import json
 from pathlib import Path
 
 import pytest
 
 from takefork.core.models import ProbeResult
-from takefork.service import ServiceError, TakeForkService
+from takefork.service import ServiceError
 
 
 def upload_video(harness, path: Path, *, title: str | None = None, filename: str | None = None):
@@ -71,9 +70,7 @@ def test_upload_rejects_missing_corrupt_and_oversized_files(harness, small_video
     assert corrupt.json()["error"]["code"] == "unsupported_media"
     assert "broken.mp4" in corrupt.json()["error"]["message"]
     assert "upload-incoming" not in corrupt.json()["error"]["message"]
-    empty = c.post(
-        "/v1/projects", files={"file": ("empty.mp4", b"", "video/mp4")}, headers=h
-    )
+    empty = c.post("/v1/projects", files={"file": ("empty.mp4", b"", "video/mp4")}, headers=h)
     assert empty.status_code == 422
     assert empty.json()["error"]["code"] == "unsupported_media"
     # Non-multipart request is rejected cleanly.
@@ -137,21 +134,38 @@ def test_plan_validation_errors(harness, small_video):
     # Schema-level errors
     assert c.post(url, json={"success_cue": "x"}, headers=h).status_code == 422
     assert c.post(url, json={"task": " ", "success_cue": "x"}, headers=h).status_code == 422
-    assert c.post(url, json={"task": "x", "success_cue": "y", "max_requests": 0}, headers=h).status_code == 422
-    assert c.post(url, json={"task": "x", "success_cue": "y", "max_requests": 500}, headers=h).status_code == 422
+    assert (
+        c.post(
+            url, json={"task": "x", "success_cue": "y", "max_requests": 0}, headers=h
+        ).status_code
+        == 422
+    )
+    assert (
+        c.post(
+            url, json={"task": "x", "success_cue": "y", "max_requests": 500}, headers=h
+        ).status_code
+        == 422
+    )
     # Range validation
     base = {"task": "Do the thing", "success_cue": "It worked", "max_requests": 4}
     bad_cases = [
         {"included_spans": []},
         {"included_spans": [{"start_ms": 0, "end_ms": 4000}]},  # beyond duration
-        {"included_spans": [{"start_ms": 1000, "end_ms": 2000}, {"start_ms": 1500, "end_ms": 2500}]},
+        {
+            "included_spans": [
+                {"start_ms": 1000, "end_ms": 2000},
+                {"start_ms": 1500, "end_ms": 2500},
+            ]
+        },
         {"included_spans": [{"start_ms": 2000, "end_ms": 2000}]},
         {"custom_detectors": [{"id": "error", "question": "override builtin"}]},
         {"custom_detectors": [{"id": "Bad ID", "question": "x"}]},
-        {"custom_detectors": [
-            {"id": "custom_one", "question": "one"},
-            {"id": "custom_one", "question": "two"},
-        ]},
+        {
+            "custom_detectors": [
+                {"id": "custom_one", "question": "one"},
+                {"id": "custom_one", "question": "two"},
+            ]
+        },
     ]
     for extra in bad_cases:
         response = c.post(url, json={**base, **extra}, headers=h)
@@ -181,7 +195,11 @@ def test_plan_builds_previews_detectors_and_hash(harness, medium_video, calls):
         "max_requests": 10,
         "included_spans": [{"start_ms": 0, "end_ms": 12000}],
         "custom_detectors": [
-            {"id": "dashboard_heading", "question": "Is the dashboard heading visible?", "threshold": 0.85}
+            {
+                "id": "dashboard_heading",
+                "question": "Is the dashboard heading visible?",
+                "threshold": 0.85,
+            }
         ],
     }
     response = c.post(url, json=request, headers=h)
@@ -202,7 +220,13 @@ def test_plan_builds_previews_detectors_and_hash(harness, medium_video, calls):
     assert plan["sampler_version"]
     detector_ids = [d["id"] for d in plan["detectors"]]
     assert detector_ids[:7] == [
-        "task_start", "action", "waiting", "error", "success", "reset", "clear"
+        "task_start",
+        "action",
+        "waiting",
+        "error",
+        "success",
+        "reset",
+        "clear",
     ]
     assert detector_ids[-1] == "dashboard_heading"
     assert plan["detectors"][-1]["builtin"] is False
@@ -249,8 +273,16 @@ def test_plan_hash_changes_with_every_scope_input(harness, small_video):
         {**baseline_request, "success_cue": "Confirmation banner"},
         {**baseline_request, "max_requests": 5},
         {**baseline_request, "included_spans": [{"start_ms": 0, "end_ms": 2000}]},
-        {**baseline_request, "custom_detectors": [{"id": "spinner", "question": "Is a spinner visible?"}]},
-        {**baseline_request, "custom_detectors": [{"id": "spinner", "question": "Is a spinner visible?", "threshold": 0.5}]},
+        {
+            **baseline_request,
+            "custom_detectors": [{"id": "spinner", "question": "Is a spinner visible?"}],
+        },
+        {
+            **baseline_request,
+            "custom_detectors": [
+                {"id": "spinner", "question": "Is a spinner visible?", "threshold": 0.5}
+            ],
+        },
     ]
     for variant in variants:
         response = client.post(url, json=variant, headers=h)
@@ -268,9 +300,7 @@ def test_plan_hash_changes_with_every_scope_input(harness, small_video):
     assert variant["plan_hash"] != first_hash
     assert harness.service.store.raw.is_current_plan(pid, variant["plan_hash"])
     assert not harness.service.store.raw.is_current_plan(pid, first_hash)
-    stale_job = client.post(
-        f"/v1/projects/{pid}/jobs", json={"plan_hash": first_hash}, headers=h
-    )
+    stale_job = client.post(f"/v1/projects/{pid}/jobs", json={"plan_hash": first_hash}, headers=h)
     assert stale_job.status_code == 409
     assert stale_job.json()["error"]["code"] == "plan_mismatch"
     # Rebuilding the original request reproduces the original hash and makes it current.

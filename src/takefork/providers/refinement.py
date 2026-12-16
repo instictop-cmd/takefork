@@ -172,14 +172,17 @@ def _pack_windows(
     current: list[int] = []
     for pts_ms in pts:
         if current and (
-            len(current) >= max_frames_per_window
-            or pts_ms - current[0] > window_max_ms
+            len(current) >= max_frames_per_window or pts_ms - current[0] > window_max_ms
         ):
-            windows.append(_make_window(current, start_index + len(windows), interval_ms, window_max_ms))
+            windows.append(
+                _make_window(current, start_index + len(windows), interval_ms, window_max_ms)
+            )
             current = []
         current.append(pts_ms)
     if current:
-        windows.append(_make_window(current, start_index + len(windows), interval_ms, window_max_ms))
+        windows.append(
+            _make_window(current, start_index + len(windows), interval_ms, window_max_ms)
+        )
     return windows
 
 
@@ -197,10 +200,7 @@ def _make_window(
         index=index,
         start_ms=start_ms,
         end_ms=end_ms,
-        frames=[
-            FrameCandidate(pts_ms=pts_ms, retained_reason="refinement")
-            for pts_ms in pts
-        ],
+        frames=[FrameCandidate(pts_ms=pts_ms, retained_reason="refinement") for pts_ms in pts],
     )
 
 
@@ -235,9 +235,7 @@ def plan_refinement_requests(
     allowed = min(caps)
     _validate_positive_int("radius_ms", radius_ms, minimum=0)
     _validate_positive_int("interval_ms", interval_ms, minimum=1)
-    _validate_positive_int(
-        "max_frames_per_window", max_frames_per_window, minimum=1
-    )
+    _validate_positive_int("max_frames_per_window", max_frames_per_window, minimum=1)
     if max_frames_per_window > 6:
         raise ValueError("max_frames_per_window must be <= 6")
     _validate_positive_int("window_max_ms", window_max_ms, minimum=1)
@@ -296,15 +294,19 @@ def merge_refinement_observations(
         origins.add(obs.origin.value if isinstance(obs.origin, Origin) else str(obs.origin))
     if len(origins) > 1:
         raise ValueError(
-            "refusing to merge observations with different origins: "
-            + ", ".join(sorted(origins))
+            "refusing to merge observations with different origins: " + ", ".join(sorted(origins))
         )
     merged: dict[tuple[int, str], Observation] = {}
     for obs in existing:
         merged[(obs.pts_ms, obs.question_id)] = obs
     for obs in refined:
         key = (obs.pts_ms, obs.question_id)
-        if prefer_new or key not in merged or merged[key].probability is None and obs.probability is not None:
+        if (
+            prefer_new
+            or key not in merged
+            or merged[key].probability is None
+            and obs.probability is not None
+        ):
             merged[key] = obs
     return sorted(merged.values(), key=lambda obs: (obs.pts_ms, obs.question_id))
 
@@ -467,9 +469,7 @@ def find_uncertainty_interval(
     else:
         last_match_obs, first_differing_obs = second_obs, first_obs
     conflicts_in_interval = tuple(
-        pts
-        for pts in conflicting_pts
-        if min(start_pts, end_pts) <= pts <= max(start_pts, end_pts)
+        pts for pts in conflicting_pts if min(start_pts, end_pts) <= pts <= max(start_pts, end_pts)
     )
     return UncertaintyInterval(
         question_id=question_id,

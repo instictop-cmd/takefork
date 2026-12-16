@@ -74,7 +74,9 @@ class CollisionError(MediaError):
     """Refusing to overwrite an existing output file without explicit consent."""
 
     code = "collision"
-    default_message = "An output file already exists. Choose a new destination or allow replacement."
+    default_message = (
+        "An output file already exists. Choose a new destination or allow replacement."
+    )
 
 
 class InsufficientSpaceError(MediaError):

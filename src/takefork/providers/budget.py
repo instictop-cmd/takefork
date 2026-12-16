@@ -72,7 +72,9 @@ class BudgetSnapshot:
         }
 
 
-def reserve_for_budget(max_requests: int, reserve_fraction: float = DEFAULT_RESERVE_FRACTION) -> int:
+def reserve_for_budget(
+    max_requests: int, reserve_fraction: float = DEFAULT_RESERVE_FRACTION
+) -> int:
     """Number of requests held back for refinement (floored)."""
     if isinstance(max_requests, bool) or not isinstance(max_requests, int) or max_requests < 1:
         raise ValueError("max_requests must be a positive integer")
@@ -186,7 +188,11 @@ class BackoffPolicy:
     jitter_source: Callable[[], float] | None = None
 
     def __post_init__(self) -> None:
-        if isinstance(self.max_retries, bool) or not isinstance(self.max_retries, int) or self.max_retries < 0:
+        if (
+            isinstance(self.max_retries, bool)
+            or not isinstance(self.max_retries, int)
+            or self.max_retries < 0
+        ):
             raise ValueError("max_retries must be a non-negative integer")
         for name, value in (
             ("base_delay_s", self.base_delay_s),

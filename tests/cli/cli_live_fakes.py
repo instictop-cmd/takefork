@@ -118,9 +118,7 @@ class FakeLiveService(FakeServiceBase):
         if self.plan_override is not None:
             return self.plan_override
         key_ok = (
-            self.plan_key_available
-            if self.plan_key_available is not None
-            else self.key_available
+            self.plan_key_available if self.plan_key_available is not None else self.key_available
         )
         custom_defs = [
             {
@@ -158,8 +156,14 @@ class FakeLiveService(FakeServiceBase):
         self.wait_calls.append(job_id)
         events = self.events
         if events is None:
-            record = self.record or make_job_record(job_id=job_id, project_id=self.reported_project_id or "trial")
-            final = record.status if record.status in {"done", "partial", "cancelled", "failed"} else "done"
+            record = self.record or make_job_record(
+                job_id=job_id, project_id=self.reported_project_id or "trial"
+            )
+            final = (
+                record.status
+                if record.status in {"done", "partial", "cancelled", "failed"}
+                else "done"
+            )
             events = make_events(job_id, self.reported_project_id or "trial", final_status=final)
         for event in events:
             if on_event is not None:

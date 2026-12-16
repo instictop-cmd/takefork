@@ -6,6 +6,7 @@ import shutil
 import pytest
 
 from takefork.media import media_details, probe_media
+from takefork.media import tools as media_tools
 from takefork.media.errors import (
     CorruptMediaError,
     DependencyError,
@@ -15,7 +16,6 @@ from takefork.media.errors import (
 )
 from takefork.media.probe import clear_probe_cache
 from takefork.media.proxy import needs_review_proxy
-from takefork.media import tools as media_tools
 
 
 def test_probe_mp4_metadata_and_hash(media_fixtures):

@@ -36,9 +36,7 @@ def run_sample(project_id: str = "sample") -> int:
         converted = classify_service_error(exc, default_exit=EXIT_UNAVAILABLE)
         if converted is None:
             message = clean_message(str(exc)) or type(exc).__name__
-            converted = CliError(
-                f"Could not load the bundled sample: {message}", EXIT_UNAVAILABLE
-            )
+            converted = CliError(f"Could not load the bundled sample: {message}", EXIT_UNAVAILABLE)
         raise converted from None
 
     state_project = _get(state, "project")
@@ -66,9 +64,7 @@ def run_sample(project_id: str = "sample") -> int:
     _io.out_line("  " + ", ".join(summary_bits))
     _io.out_line("Next steps:")
     _io.out_line(f"  takefork review {actual_id}")
-    _io.out_line(
-        f'  takefork query {actual_id} --where "error >= 0.85" --format json'
-    )
+    _io.out_line(f'  takefork query {actual_id} --where "error >= 0.85" --format json')
     _io.out_line(
         f"  takefork export {actual_id} --demo --evidence --report --out ./takefork-output"
     )

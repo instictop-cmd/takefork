@@ -240,7 +240,9 @@ def render_clip(
     try:
         dest.parent.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
-        raise RenderError(f"The destination folder for '{dest.name}' could not be created.") from exc
+        raise RenderError(
+            f"The destination folder for '{dest.name}' could not be created."
+        ) from exc
 
     offset = timestamp_offset_seconds(source_path, details.start_time_s)
     start_boundary = (start_value - 0.5) / 1000.0
@@ -314,14 +316,18 @@ def render_clip(
         try:
             clip_probe = probe_media(temp)
         except MediaError as exc:
-            raise RenderError(f"The rendered clip from '{source_path.name}' could not be verified.") from exc
+            raise RenderError(
+                f"The rendered clip from '{source_path.name}' could not be verified."
+            ) from exc
         if (
             clip_probe.video_codec != "h264"
             or clip_probe.container != "mp4"
             or clip_probe.audio_present
             or clip_probe.rotation != 0
         ):
-            raise RenderError(f"The rendered clip from '{source_path.name}' was not a silent H.264 MP4.")
+            raise RenderError(
+                f"The rendered clip from '{source_path.name}' was not a silent H.264 MP4."
+            )
         if clip_probe.width != expected_w or clip_probe.height != expected_h:
             raise RenderError(
                 f"The rendered clip from '{source_path.name}' had unexpected dimensions."

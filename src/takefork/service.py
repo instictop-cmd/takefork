@@ -321,8 +321,7 @@ def _retire_legacy_dev_database(db_path: Path) -> None:
     legacy = False
     try:
         tables = {
-            row[0]
-            for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
+            row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
         }
         if "projects" in tables and "schema_migrations" not in tables:
             columns = {row[1] for row in conn.execute("PRAGMA table_info(projects)")}
@@ -589,10 +588,7 @@ class _Repo:
             self.raw.add_observations(run_id, observations, project_id=project_id)
 
     def observations_get(self, run_id: str) -> list[dict[str, Any]]:
-        return [
-            obs.model_dump(mode="json")
-            for obs in self.raw.list_observations(run_id=run_id)
-        ]
+        return [obs.model_dump(mode="json") for obs in self.raw.list_observations(run_id=run_id)]
 
     # -- review documents ----------------------------------------------
     def get_review_document(self, project_id: str) -> Any:
@@ -648,9 +644,7 @@ class _Repo:
             "error": record.error,
             "message": latest.message if latest is not None else control.get("message"),
             "total_windows": int(
-                latest.total_windows
-                if latest is not None
-                else control.get("total_windows") or 0
+                latest.total_windows if latest is not None else control.get("total_windows") or 0
             ),
             "processed_windows": int(
                 latest.processed_windows
@@ -725,8 +719,7 @@ class _Repo:
 
     def job_events_after(self, job_id: str, after_seq: int) -> list[dict[str, Any]]:
         return [
-            event.model_dump(mode="json")
-            for event in self.raw.list_job_events(job_id, after_seq)
+            event.model_dump(mode="json") for event in self.raw.list_job_events(job_id, after_seq)
         ]
 
     # -- exports --------------------------------------------------------
@@ -747,6 +740,8 @@ class _Repo:
 
     def cache_put(self, key: str, data: dict[str, Any], *, project_id: str | None = None) -> None:
         self.raw.put_cache(key, data, kind="provider_window", project_id=project_id)
+
+
 # ---------------------------------------------------------------------------
 # Media adapters (thin wrappers over takefork.media)
 # ---------------------------------------------------------------------------
@@ -810,9 +805,7 @@ def _extract_frame_jpeg(source: Path, pts_ms: int, width: int) -> bytes:
     return bytes(data)
 
 
-def _make_review_proxy(
-    source: Path, destination: Path, probe: ProbeResult | None = None
-) -> None:
+def _make_review_proxy(source: Path, destination: Path, probe: ProbeResult | None = None) -> None:
     """Create B's silent, browser-safe review proxy atomically."""
     from takefork.media.errors import MediaError
     from takefork.media.proxy import make_review_proxy
@@ -994,9 +987,7 @@ def compute_plan_hash(
     return _sha256_bytes(_stable_json(payload).encode("utf-8"))
 
 
-def _validate_included_spans(
-    spans: list[TimeRange] | None, duration_ms: int
-) -> list[TimeRange]:
+def _validate_included_spans(spans: list[TimeRange] | None, duration_ms: int) -> list[TimeRange]:
     if spans is None:
         return [TimeRange(start_ms=0, end_ms=max(1, duration_ms))]
     if not spans:
@@ -1030,6 +1021,128 @@ def _validate_included_spans(
                 },
             )
     return normalized
+
+
+# ---------------------------------------------------------------------------
+# Live pair matching evidence (local visual similarity; no provider traffic)
+# ---------------------------------------------------------------------------
+
+
+def _phash64(jpeg_bytes: bytes) -> int | None:
+    """Compute a 64-bit DCT perceptual hash from JPEG bytes."""
+    try:
+        import cv2
+        import numpy as np
+    except Exception:  # pragma: no cover - OpenCV is a pinned runtime dependency
+        return None
+    if not jpeg_bytes:
+        return None
+    array = np.frombuffer(jpeg_bytes, dtype=np.uint8)
+    image = cv2.imdecode(array, cv2.IMREAD_GRAYSCALE)
+    if image is None or image.size == 0:
+        return None
+    small = cv2.resize(image, (32, 32), interpolation=cv2.INTER_AREA).astype(np.float32)
+    dct = cv2.dct(small)[:8, :8].reshape(-1)
+    median = float(np.median(dct[1:]))
+    value = 0
+    for coefficient in dct:
+        value = (value << 1) | (1 if float(coefficient) > median else 0)
+    return value
+
+
+def _live_pre_action_pts(attempt: Attempt) -> list[int]:
+    """Two distinct source timestamps before the action anchor, inside the attempt."""
+    anchor = attempt.anchor_ms
+    start = attempt.start_ms
+    if anchor is None or anchor - start < 500:
+        return []
+    span = anchor - start
+    if span >= 2000:
+        raw = [anchor - 1500, anchor - 750]
+    else:
+        raw = [start + span // 3, start + (2 * span) // 3]
+    upper = anchor - 250
+    points = [min(max(point, start), upper) for point in raw]
+    if points[1] - points[0] < 100:
+        return []
+    return points
+
+
+def _live_pair_match_evidence(attempts: list[Attempt], source_path: str | Path | None) -> list[Any]:
+    """Build local pHash match evidence for candidate live success/error pairs.
+
+    Extracts two pre-action frames per eligible attempt from the original
+    recording and compares 64-bit perceptual hashes. This is local only (no
+    provider traffic); failures simply yield no evidence so analysis results
+    are never lost because thumbnailing failed. The core pair proposer applies
+    the >= 0.85 similarity, two-frame and >= 0.10 lead rules and keeps
+    ambiguous candidates as suggestions.
+    """
+    if not source_path:
+        return []
+    source = Path(source_path)
+    if not source.is_file():
+        return []
+    from takefork.core.models import Outcome
+    from takefork.core.pairing import PairMatchEvidence
+    from takefork.media.frames import extract_frame_jpeg
+
+    eligible = [
+        attempt
+        for attempt in attempts
+        if attempt.review_status is not ReviewStatus.IGNORED
+        and attempt.anchor_ms is not None
+        and attempt.outcome in (Outcome.SUCCESS, Outcome.ERROR)
+    ]
+    hashed: list[tuple[Attempt, list[int]]] = []
+    for attempt in eligible:
+        points = _live_pre_action_pts(attempt)
+        if len(points) < 2:
+            continue
+        hashes: list[int] = []
+        for pts_ms in points:
+            try:
+                jpeg = extract_frame_jpeg(source, pts_ms, max_width=320)
+            except Exception:
+                hashes = []
+                break
+            value = _phash64(jpeg)
+            if value is None:
+                hashes = []
+                break
+            hashes.append(value)
+        if len(hashes) == 2:
+            hashed.append((attempt, hashes))
+
+    evidence: list[Any] = []
+    for index, (left_attempt, left_hashes) in enumerate(hashed):
+        for right_attempt, right_hashes in hashed[index + 1 :]:
+            if left_attempt.task_tag != right_attempt.task_tag:
+                continue
+            if {left_attempt.outcome, right_attempt.outcome} != {Outcome.SUCCESS, Outcome.ERROR}:
+                continue
+            similarities = [
+                1.0 - bin(left_hash ^ right_hash).count("1") / 64.0
+                for left_hash, right_hash in zip(left_hashes, right_hashes)
+            ]
+            similarity = sum(similarities) / len(similarities)
+            left, right = sorted(
+                (left_attempt, right_attempt),
+                key=lambda item: (item.start_ms, item.id),
+            )
+            evidence.append(
+                PairMatchEvidence(
+                    left_id=left.id,
+                    right_id=right.id,
+                    similarity=round(similarity, 4),
+                    matched_frames=2,
+                    evidence=[
+                        f"Local pre-action visual similarity {similarity:.2f} across 2 "
+                        "matched frame(s) (64-bit pHash; small pointer changes ignored)."
+                    ],
+                )
+            )
+    return evidence
 
 
 # ---------------------------------------------------------------------------
@@ -1285,7 +1398,9 @@ class TakeForkService:
                 return candidate
         try:
             videos = sorted(
-                p for p in self.sample_dir.iterdir() if p.is_file() and _looks_like_video_name(p.name)
+                p
+                for p in self.sample_dir.iterdir()
+                if p.is_file() and _looks_like_video_name(p.name)
             )
         except OSError:
             videos = []
@@ -1478,7 +1593,11 @@ class TakeForkService:
                 file_name = str(output.get("file") or "")
                 source = output.get("source")
                 range_value = _coerce_time_range(output.get("range_ms"))
-                if source is not None and range_value is not None and not file_name.startswith("demo"):
+                if (
+                    source is not None
+                    and range_value is not None
+                    and not file_name.startswith("demo")
+                ):
                     evidence_range_by_attempt.setdefault(str(source), range_value)
 
         attempts: list[Attempt] = []
@@ -1638,9 +1757,7 @@ class TakeForkService:
             range_value = _coerce_time_range(raw.get("range_ms"))
             if range_value is None or source not in att_by_id or not file_name:
                 continue
-            normalized_outputs.append(
-                {"file": file_name, "source": source, "range": range_value}
-            )
+            normalized_outputs.append({"file": file_name, "source": source, "range": range_value})
         if not normalized_outputs:
             return None, [], []
         for item in normalized_outputs:
@@ -1692,7 +1809,11 @@ class TakeForkService:
         return demo, evidence, [o for o in evidence]
 
     def _sample_included_spans(
-        self, manifest: dict[str, Any], meta: dict[str, Any], attempts: list[Attempt], duration_ms: int
+        self,
+        manifest: dict[str, Any],
+        meta: dict[str, Any],
+        attempts: list[Attempt],
+        duration_ms: int,
     ) -> tuple[list[TimeRange], list[TimeRange]]:
         raw_included = manifest.get("included_spans", meta.get("included_spans"))
         if isinstance(raw_included, list) and raw_included:
@@ -1908,9 +2029,7 @@ class TakeForkService:
                 except (ValidationError, TypeError, ValueError):
                     continue
                 observations.append(_dump(obs))
-            observations.sort(
-                key=lambda o: (o["pts_ms"], o["question_id"], o.get("id") or "")
-            )
+            observations.sort(key=lambda o: (o["pts_ms"], o["question_id"], o.get("id") or ""))
 
             run = {
                 "id": run_id,
@@ -2023,7 +2142,10 @@ class TakeForkService:
                 "unsupported_media",
                 "The recording is longer than the 15 minute pilot limit. Trim it and try again.",
                 422,
-                details={"max_duration_ms": MAX_INPUT_DURATION_MS, "duration_ms": probe.duration_ms},
+                details={
+                    "max_duration_ms": MAX_INPUT_DURATION_MS,
+                    "duration_ms": probe.duration_ms,
+                },
             )
         if probe.width > MAX_INPUT_DIMENSION or probe.height > MAX_INPUT_DIMENSION:
             raise ServiceError(
@@ -2327,7 +2449,9 @@ class TakeForkService:
             source = self._verify_source(project, recompute_hash=True, update=True)
             duration_ms = int(project.get("duration_ms") or 0)
             if duration_ms <= 0:
-                raise ServiceError("unsupported_media", "The project has no usable video duration.", 422)
+                raise ServiceError(
+                    "unsupported_media", "The project has no usable video duration.", 422
+                )
             included = _validate_included_spans(request.included_spans, duration_ms)
             task = request.task
             success_cue = request.success_cue
@@ -2338,7 +2462,9 @@ class TakeForkService:
             except detector_pack.DetectorConfigError as exc:
                 raise ServiceError("invalid_input", str(exc), 422) from exc
             except ValidationError as exc:
-                raise ServiceError("invalid_input", "Custom detector definitions are invalid.", 422) from exc
+                raise ServiceError(
+                    "invalid_input", "Custom detector definitions are invalid.", 422
+                ) from exc
 
             try:
                 sampling = _run_local_sampler(
@@ -2516,9 +2642,7 @@ class TakeForkService:
             if not jpeg or len(jpeg) > 512 * 1024:
                 continue
             encoded = base64.b64encode(jpeg).decode("ascii")
-            previews.append(
-                PlanPreview(pts_ms=pts, data_url=f"data:image/jpeg;base64,{encoded}")
-            )
+            previews.append(PlanPreview(pts_ms=pts, data_url=f"data:image/jpeg;base64,{encoded}"))
         return previews
 
     # ------------------------------------------------------------------
@@ -2578,13 +2702,19 @@ class TakeForkService:
     ) -> tuple[int, int]:
         duration = int(project.get("duration_ms") or 0)
         if duration <= 0:
-            raise ServiceError("unsupported_media", "The project has no usable video duration.", 422)
+            raise ServiceError(
+                "unsupported_media", "The project has no usable video duration.", 422
+            )
         if isinstance(pts_ms, bool) or not isinstance(pts_ms, (int, float)):
-            raise ServiceError("invalid_input", "pts_ms must be an integer number of milliseconds.", 422)
+            raise ServiceError(
+                "invalid_input", "pts_ms must be an integer number of milliseconds.", 422
+            )
         try:
             pts_value = int(pts_ms)
         except (TypeError, ValueError, OverflowError) as exc:
-            raise ServiceError("invalid_input", "pts_ms must be an integer number of milliseconds.", 422) from exc
+            raise ServiceError(
+                "invalid_input", "pts_ms must be an integer number of milliseconds.", 422
+            ) from exc
         clamped_pts = max(0, min(pts_value, duration - 1))
         if width is None:
             resolved_width = DEFAULT_FRAME_WIDTH
@@ -2594,7 +2724,9 @@ class TakeForkService:
             try:
                 resolved_width = int(width)
             except (TypeError, ValueError, OverflowError) as exc:
-                raise ServiceError("invalid_input", "w must be an integer width in pixels.", 422) from exc
+                raise ServiceError(
+                    "invalid_input", "w must be an integer width in pixels.", 422
+                ) from exc
             resolved_width = max(FRAME_WIDTH_MIN, min(FRAME_WIDTH_MAX, resolved_width))
         return clamped_pts, resolved_width
 
@@ -2602,7 +2734,9 @@ class TakeForkService:
         project = self._require_project(project_id)
         clamped_pts, resolved_width = self._coerce_frame_args(project, pts_ms, width)
         cache_dir = self._project_dir(project_id) / "frames"
-        cache_path = cache_dir / f"pts-{clamped_pts}-w{resolved_width}-{FRAME_CACHE_FORMAT_VERSION}.jpg"
+        cache_path = (
+            cache_dir / f"pts-{clamped_pts}-w{resolved_width}-{FRAME_CACHE_FORMAT_VERSION}.jpg"
+        )
         if cache_path.is_file():
             try:
                 cached = cache_path.read_bytes()
@@ -2692,7 +2826,9 @@ class TakeForkService:
     # ------------------------------------------------------------------
     # Exports
     # ------------------------------------------------------------------
-    def _review_task_cue(self, project: dict[str, Any], doc: dict[str, Any] | None) -> tuple[str, str]:
+    def _review_task_cue(
+        self, project: dict[str, Any], doc: dict[str, Any] | None
+    ) -> tuple[str, str]:
         if doc:
             task = doc.get("task")
             cue = doc.get("success_cue")
@@ -2818,11 +2954,14 @@ class TakeForkService:
 
     def create_export(self, project_id: str, request: ExportRequest) -> ExportSummary:
         if not any(
-            (request.include_demo, request.include_evidence, request.include_report, request.include_manifest)
-        ):
-            raise ServiceError(
-                "invalid_input", "Select at least one output to export.", 422
+            (
+                request.include_demo,
+                request.include_evidence,
+                request.include_report,
+                request.include_manifest,
             )
+        ):
+            raise ServiceError("invalid_input", "Select at least one output to export.", 422)
         with self._lock:
             project = self._require_project(project_id)
             current_revision = int(project.get("revision") or 0)
@@ -2923,9 +3062,10 @@ class TakeForkService:
         export_id = ""
         for _ in range(8):
             candidate = f"exp-{uuid.uuid4().hex[:16]}"
-            if self.store.export_get(candidate) is None and not (
-                self.exports_root / candidate
-            ).exists():
+            if (
+                self.store.export_get(candidate) is None
+                and not (self.exports_root / candidate).exists()
+            ):
                 export_id = candidate
                 break
         if not export_id:  # pragma: no cover
@@ -2959,7 +3099,9 @@ class TakeForkService:
                     task=task,
                     success_cue=success_cue,
                     clip_outputs=clips,
-                    manifest=manifest if manifest is not None else self._build_manifest(review, project, []),
+                    manifest=manifest
+                    if manifest is not None
+                    else self._build_manifest(review, project, []),
                     include_manifest=bool(request.include_manifest),
                     evidence_confirmed=evidence_approved,
                     preview_confirmed=bool(request.preview_confirmed),
@@ -3128,9 +3270,7 @@ class TakeForkService:
                 spans.append(span)
         return spans
 
-    def _assemble_review(
-        self, project: dict[str, Any], doc: dict[str, Any] | None
-    ) -> ReviewState:
+    def _assemble_review(self, project: dict[str, Any], doc: dict[str, Any] | None) -> ReviewState:
         data = doc if isinstance(doc, dict) else self._default_review_doc(project)
         project_id = project["id"]
         attempts: list[Attempt] = []
@@ -3297,7 +3437,9 @@ class TakeForkService:
             return run
         return self.store.run_latest(project["id"])
 
-    def _detectors_for_run(self, project: dict[str, Any], run: dict[str, Any] | None) -> list[DetectorDef]:
+    def _detectors_for_run(
+        self, project: dict[str, Any], run: dict[str, Any] | None
+    ) -> list[DetectorDef]:
         detectors: list[DetectorDef] = []
         if run and isinstance(run.get("detectors"), list):
             for raw in run["detectors"]:
@@ -3324,9 +3466,7 @@ class TakeForkService:
         except Exception:
             return []
 
-    def get_observations(
-        self, project_id: str, run_id: str | None = None
-    ) -> ObservationList:
+    def get_observations(self, project_id: str, run_id: str | None = None) -> ObservationList:
         project = self._require_project(project_id)
         run = self._resolve_run_for_project(project, run_id)
         if run is None:
@@ -3442,9 +3582,7 @@ class TakeForkService:
                 retries=int(getattr(snapshot, "retries", 0) or 0),
                 input_tokens=getattr(snapshot, "input_tokens", None),
                 output_tokens=None,
-                usage_unavailable_count=int(
-                    getattr(snapshot, "usage_unavailable_count", 0) or 0
-                ),
+                usage_unavailable_count=int(getattr(snapshot, "usage_unavailable_count", 0) or 0),
             )
         except (TypeError, ValueError):
             return Usage()
@@ -3471,9 +3609,7 @@ class TakeForkService:
                 return None
             seq = int(job.get("seq") or 0) + 1
             total = int(
-                total_windows
-                if total_windows is not None
-                else job.get("total_windows") or 0
+                total_windows if total_windows is not None else job.get("total_windows") or 0
             )
             processed = int(
                 processed_windows
@@ -3674,9 +3810,7 @@ class TakeForkService:
                     raise ServiceError("invalid_state", f"Job is already {status}.", 409)
                 pause_event = self._job_pause_events.get(job_id)
                 if pause_event is None:
-                    raise ServiceError(
-                        "invalid_state", "Job is not running in this process.", 409
-                    )
+                    raise ServiceError("invalid_state", "Job is not running in this process.", 409)
                 pause_event.set()
             observed = self._wait_for_job_status(job_id, {"paused"} | TERMINAL_JOB_STATUSES, 5.0)
             if observed is None:
@@ -3690,7 +3824,9 @@ class TakeForkService:
                     message="Job paused after active work; no new windows will be scheduled.",
                 )
             if observed_status in TERMINAL_JOB_STATUSES:
-                raise ServiceError("invalid_state", f"Job already finished ({observed_status}).", 409)
+                raise ServiceError(
+                    "invalid_state", f"Job already finished ({observed_status}).", 409
+                )
             return JobControlResponse(
                 job_id=job_id,
                 status="pausing",
@@ -3708,9 +3844,7 @@ class TakeForkService:
                     raise ServiceError("invalid_state", f"Job is already {status}.", 409)
                 pause_event = self._job_pause_events.get(job_id)
                 if pause_event is None:
-                    raise ServiceError(
-                        "invalid_state", "Job is not running in this process.", 409
-                    )
+                    raise ServiceError("invalid_state", "Job is not running in this process.", 409)
                 pause_event.clear()
                 stage = "scoring" if status == "paused" else (job.get("stage") or "scoring")
                 if stage in ("planning", "paused"):
@@ -3760,8 +3894,7 @@ class TakeForkService:
                 total_windows=int(job.get("total_windows") or 0),
                 remaining_windows=max(
                     0,
-                    int(job.get("total_windows") or 0)
-                    - int(job.get("processed_windows") or 0),
+                    int(job.get("total_windows") or 0) - int(job.get("processed_windows") or 0),
                 ),
                 skipped_intervals=failed_spans,
                 error=None,
@@ -3803,7 +3936,9 @@ class TakeForkService:
             except TypeError:
                 data = provider(pts_ms, width)
             if not isinstance(data, (bytes, bytearray)):
-                raise ServiceError("render_failed", "Frame extraction did not return JPEG bytes.", 500)
+                raise ServiceError(
+                    "render_failed", "Frame extraction did not return JPEG bytes.", 500
+                )
             return bytes(data)
 
         return wrapped
@@ -3938,7 +4073,9 @@ class TakeForkService:
             except ServiceError:
                 raise
             if plan.get("project_id") != project_id:
-                raise ServiceError("plan_mismatch", "The approved plan does not belong to this project.", 409)
+                raise ServiceError(
+                    "plan_mismatch", "The approved plan does not belong to this project.", 409
+                )
             now = _utc_now()
             job_id = f"job-{uuid.uuid4().hex[:16]}"
             run_id = f"run-{uuid.uuid4().hex[:16]}"
@@ -4011,9 +4148,7 @@ class TakeForkService:
         skipped: list[TimeRange] = []
         if window is not None and not getattr(window, "ok", True):
             try:
-                skipped.append(
-                    TimeRange(start_ms=int(window.start_ms), end_ms=int(window.end_ms))
-                )
+                skipped.append(TimeRange(start_ms=int(window.start_ms), end_ms=int(window.end_ms)))
             except (ValidationError, TypeError, ValueError):
                 skipped = []
         message = None
@@ -4039,7 +4174,9 @@ class TakeForkService:
             )
         self._set_project_analysis_status(
             project_id,
-            AnalysisStatus.PAUSED.value if mapped_stage == "paused" else AnalysisStatus.RUNNING.value,
+            AnalysisStatus.PAUSED.value
+            if mapped_stage == "paused"
+            else AnalysisStatus.RUNNING.value,
         )
 
     def _run_job_thread(self, job_id: str) -> None:
@@ -4077,9 +4214,7 @@ class TakeForkService:
             job = self.store.job_get(job_id)
             if job is None or job.get("status") in TERMINAL_JOB_STATUSES:
                 return
-            usage = (
-                Usage.model_validate(job.get("usage") or {}) if job.get("usage") else Usage()
-            )
+            usage = Usage.model_validate(job.get("usage") or {}) if job.get("usage") else Usage()
             self._append_event(
                 job_id,
                 stage="failed",
@@ -4107,7 +4242,11 @@ class TakeForkService:
             return
         plan = self.store.plan_get(project_id, job.get("plan_hash") or "")
         if plan is None:
-            self._fail_job(job_id, "plan_mismatch", "The approved plan is no longer available. Build a new plan.")
+            self._fail_job(
+                job_id,
+                "plan_mismatch",
+                "The approved plan is no longer available. Build a new plan.",
+            )
             return
         api_key = self._resolve_api_key()
         if not api_key:
@@ -4145,11 +4284,15 @@ class TakeForkService:
             from takefork.providers.pipeline import score_windows
         except Exception:  # pragma: no cover - dependency import failure
             self._fail_job(
-                job_id, "dependency_missing", "The provider pipeline is unavailable in this install."
+                job_id,
+                "dependency_missing",
+                "The provider pipeline is unavailable in this install.",
             )
             return
 
-        budget = Budget(int(plan.get("max_requests") or DEFAULT_MAX_REQUESTS), reserve_fraction=0.20)
+        budget = Budget(
+            int(plan.get("max_requests") or DEFAULT_MAX_REQUESTS), reserve_fraction=0.20
+        )
         cache = _StoreResponseCache(self.store, project_id)
         client: Any = None
         try:
@@ -4231,9 +4374,7 @@ class TakeForkService:
                         base_kwargs=base_kwargs,
                     )
                 except Exception as exc:  # noqa: BLE001 - refinement is best-effort
-                    refinement_note = (
-                        "Refinement was skipped: " + _sanitize_analysis_error(exc)
-                    )
+                    refinement_note = "Refinement was skipped: " + _sanitize_analysis_error(exc)
                 if self._job_is_cancelled(job_id, cancel_event):
                     self._cleanup_job_temp(job_id)
                     return
@@ -4242,10 +4383,7 @@ class TakeForkService:
                 f"Refinement scored {refinement_windows} dense window(s) around likely "
                 f"outcome boundaries and added {len(refined_observations)} new observation(s)."
                 if refinement_windows
-                else (
-                    refinement_note
-                    or "No additional refinement windows were needed."
-                )
+                else (refinement_note or "No additional refinement windows were needed.")
             )
             self._emit_pipeline_transition(
                 job_id,
@@ -4324,9 +4462,7 @@ class TakeForkService:
             return []
         targets.sort()
         # Prefer outcome boundaries over action anchors, then chronological.
-        ordered_targets = [
-            pts for pts, _ in sorted(targets, key=lambda item: (item[1], item[0]))
-        ]
+        ordered_targets = [pts for pts, _ in sorted(targets, key=lambda item: (item[1], item[0]))]
         per_target: list[list[dict[str, Any]]] = []
         for target in ordered_targets:
             span = next((s for s in included if s.contains(target)), None)
@@ -4465,9 +4601,7 @@ class TakeForkService:
         excluded = self._parse_spans(plan.get("excluded_spans"))
         plan_unscanned = list(sampling.unscanned_spans)
         ok_windows = [w for w in result.windows if getattr(w, "ok", False)]
-        pipeline_skipped: list[TimeRange] = list(result.failed_spans) + list(
-            result.unscanned_spans
-        )
+        pipeline_skipped: list[TimeRange] = list(result.failed_spans) + list(result.unscanned_spans)
         all_unscanned = _merge_spans(plan_unscanned + pipeline_skipped)
         all_unscanned = _clamp_spans_to(all_unscanned, included) if included else all_unscanned
         scanned = _subtract_spans(included, all_unscanned) if included else []
@@ -4527,7 +4661,9 @@ class TakeForkService:
                 f"{len(all_unscanned)} span(s) unscanned."
             )
             if plan_unscanned and not pipeline_skipped:
-                summary += " Increase the request budget or trim the included spans to cover the rest."
+                summary += (
+                    " Increase the request budget or trim the included spans to cover the rest."
+                )
         else:
             summary = f"Analysis failed: {error_text}"
 
@@ -4535,7 +4671,9 @@ class TakeForkService:
         seen_obs_keys: set[tuple[int, str]] = set()
         combined_raw = list(result.observations) + list(refined_observations or [])
         for raw_obs in combined_raw:
-            obs = raw_obs if isinstance(raw_obs, Observation) else Observation.model_validate(raw_obs)
+            obs = (
+                raw_obs if isinstance(raw_obs, Observation) else Observation.model_validate(raw_obs)
+            )
             key = (obs.pts_ms, obs.question_id)
             if key in seen_obs_keys:
                 continue
@@ -4559,7 +4697,8 @@ class TakeForkService:
             adapter_version=plan.get("adapter_version") or DEFAULT_ADAPTER_VERSION,
             sampler_version=plan.get("sampler_version") or DEFAULT_SAMPLER_VERSION,
             policy_version=plan.get("policy_version") or "outcome-policy-v1",
-            detector_pack_version=plan.get("detector_pack_version") or DEFAULT_DETECTOR_PACK_VERSION,
+            detector_pack_version=plan.get("detector_pack_version")
+            or DEFAULT_DETECTOR_PACK_VERSION,
             usage=usage,
             scanned_spans=scanned,
             unscanned_spans=all_unscanned,
@@ -4625,24 +4764,37 @@ class TakeForkService:
                     "revision": int(live_project.get("revision") or 0),
                 }
             )
-            baseline = derive_review(
-                project=project_summary,
-                observations=observations,
-                included_spans=included,
-                excluded_spans=excluded,
-                unscanned_spans=all_unscanned,
-                skipped_intervals=all_unscanned,
-                run_id=run_id,
-                task=plan.get("task") or "",
-                success_cue=plan.get("success_cue") or "",
-                origin=Origin.LIVE_GEMINI,
-                mode=Mode.LIVE,
-                detectors=detectors,
-                match_evidence=[],
-                analysis=analysis,
-                analysis_status=analysis_status,
-                duration_ms=duration_ms,
-            )
+            derive_kwargs: dict[str, Any] = {
+                "project": project_summary,
+                "observations": observations,
+                "included_spans": included,
+                "excluded_spans": excluded,
+                "unscanned_spans": all_unscanned,
+                "skipped_intervals": all_unscanned,
+                "run_id": run_id,
+                "task": plan.get("task") or "",
+                "success_cue": plan.get("success_cue") or "",
+                "origin": Origin.LIVE_GEMINI,
+                "mode": Mode.LIVE,
+                "detectors": detectors,
+                "analysis": analysis,
+                "analysis_status": analysis_status,
+                "duration_ms": duration_ms,
+            }
+            baseline = derive_review(**derive_kwargs, match_evidence=[])
+            try:
+                pair_evidence = _live_pair_match_evidence(
+                    baseline.attempts, live_project.get("source_path")
+                )
+            except Exception as exc:  # noqa: BLE001 - local matching must not fail a job
+                import logging
+
+                logging.getLogger(__name__).warning(
+                    "local pair evidence failed: %s", type(exc).__name__
+                )
+                pair_evidence = []
+            if pair_evidence:
+                baseline = derive_review(**derive_kwargs, match_evidence=pair_evidence)
             try:
                 self.store.raw.update_review_after_rescan(project_id, baseline)
             except Exception as exc:  # noqa: BLE001 - degrade to a clean baseline
@@ -4676,7 +4828,9 @@ class TakeForkService:
                 stage=outcome,
                 status=outcome,
                 usage=usage,
-                processed_windows=int(getattr(result.usage, "processed_windows", total_windows) or 0),
+                processed_windows=int(
+                    getattr(result.usage, "processed_windows", total_windows) or 0
+                ),
                 total_windows=total_windows,
                 remaining_windows=int(getattr(result.usage, "remaining_windows", 0) or 0),
                 skipped_intervals=final_skipped,
@@ -4735,16 +4889,13 @@ class TakeForkService:
                 try:
                     self.control_job(job["id"], "cancel")
                 except ServiceError:
-                    self._mark_job_cancelled_direct(
-                        job, "Project deleted; analysis cancelled."
-                    )
+                    self._mark_job_cancelled_direct(job, "Project deleted; analysis cancelled.")
         # Let cancel flags propagate briefly, then drop managed files.
         with _ACTIVE_JOBS_LOCK:
             active_threads = [
                 thread
                 for (db, jid), thread in list(_ACTIVE_JOBS.items())
-                if db == str(self.db_path)
-                and any(row["id"] == jid for row in job_rows)
+                if db == str(self.db_path) and any(row["id"] == jid for row in job_rows)
             ]
         for thread in active_threads:
             thread.join(timeout=2.0)
@@ -4823,14 +4974,13 @@ class TakeForkService:
         fresh = self._require_project(project_id)
         return self._decorate_review(document.state, fresh)
 
+
 # ---------------------------------------------------------------------------
 # Module-level helpers used by TakeForkService
 # ---------------------------------------------------------------------------
 
 
-def _clamp_spans_to(
-    spans: list[TimeRange], container: list[TimeRange]
-) -> list[TimeRange]:
+def _clamp_spans_to(spans: list[TimeRange], container: list[TimeRange]) -> list[TimeRange]:
     """Intersect ``spans`` with ``container`` spans; merge the result."""
     pieces: list[TimeRange] = []
     for span in spans:

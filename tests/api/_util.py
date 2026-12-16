@@ -8,13 +8,13 @@ import shutil
 import subprocess
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import httpx
 from fastapi.testclient import TestClient
 
-from takefork import paths
 from takefork.api.server import create_app
 from takefork.providers.gemini import GeminiDecisionClient
 from takefork.service import TakeForkService
@@ -125,7 +125,11 @@ def make_transport(
                 "model": body.get("model"),
                 "questions": len(body.get("questions") or {}),
                 "images": sum(1 for part in body.get("input", []) if part.get("type") == "image"),
-                "texts": [part.get("text", "") for part in body.get("input", []) if part.get("type") == "text"],
+                "texts": [
+                    part.get("text", "")
+                    for part in body.get("input", [])
+                    if part.get("type") == "text"
+                ],
                 "api_key_header": request.headers.get("x-goog-api-key", ""),
             }
             log.append(entry)
@@ -164,7 +168,9 @@ def make_provider_factory(transport: httpx.MockTransport):
     return factory
 
 
-def wait_until(predicate: Callable[[], bool], *, timeout: float = 8.0, interval: float = 0.01) -> bool:
+def wait_until(
+    predicate: Callable[[], bool], *, timeout: float = 8.0, interval: float = 0.01
+) -> bool:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if predicate():
@@ -178,17 +184,21 @@ def make_web_dir(root: Path, *, include_assets: bool = True) -> Path:
     assets = web / "assets"
     assets.mkdir(parents=True, exist_ok=True)
     (web / "index.html").write_text(
-        "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         "<title>TakeFork review</title>\n"
-        "<script type=\"module\" crossorigin src=\"/assets/index-abc12345.js\"></script>\n"
-        "<link rel=\"stylesheet\" href=\"/assets/index-abc12345.css\">\n"
-        "</head>\n<body><div id=\"root\"></div></body>\n</html>\n",
+        '<script type="module" crossorigin src="/assets/index-abc12345.js"></script>\n'
+        '<link rel="stylesheet" href="/assets/index-abc12345.css">\n'
+        '</head>\n<body><div id="root"></div></body>\n</html>\n',
         encoding="utf-8",
     )
     if include_assets:
         (assets / "index-abc12345.js").write_text("console.log('takefork');\n", encoding="utf-8")
-        (assets / "index-abc12345.css").write_text("body{font-family:sans-serif}\n", encoding="utf-8")
-        (web / "favicon.svg").write_text("<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>", encoding="utf-8")
+        (assets / "index-abc12345.css").write_text(
+            "body{font-family:sans-serif}\n", encoding="utf-8"
+        )
+        (web / "favicon.svg").write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg"></svg>', encoding="utf-8"
+        )
     return web
 
 
@@ -211,9 +221,7 @@ class ApiHarness:
         )
         self.token = self.app.state.session_token
         self.base_url = f"http://127.0.0.1:{port}"
-        self.client = TestClient(
-            self.app, base_url=self.base_url, raise_server_exceptions=False
-        )
+        self.client = TestClient(self.app, base_url=self.base_url, raise_server_exceptions=False)
         self.headers = {"X-TakeFork-Token": self.token}
         self.web_dir = web_dir
 

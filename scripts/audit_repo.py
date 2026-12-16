@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,11 +33,33 @@ SKIP_DIRS = {
     "htmlcov",
     "tmp",
     ".takefork",
+    ".generated",
+    "screenshots",
+    "report",
 }
 SKIP_SUFFIXES = {
-    ".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".woff", ".woff2", ".ttf",
-    ".otf", ".mp4", ".webm", ".mov", ".wav", ".mp3", ".zip", ".gz", ".sqlite",
-    ".sqlite3", ".pdf", ".pyc", ".wasm",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".gif",
+    ".ico",
+    ".woff",
+    ".woff2",
+    ".ttf",
+    ".otf",
+    ".mp4",
+    ".webm",
+    ".mov",
+    ".wav",
+    ".mp3",
+    ".zip",
+    ".gz",
+    ".sqlite",
+    ".sqlite3",
+    ".pdf",
+    ".pyc",
+    ".wasm",
 }
 
 PATTERNS: list[tuple[str, re.Pattern[str]]] = [
@@ -55,8 +76,14 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 FORBIDDEN_FILENAMES = {
-    ".env", ".env.local", ".env.production", "id_rsa", "id_ed25519",
-    "credentials.json", "secrets.json", "service-account.json",
+    ".env",
+    ".env.local",
+    ".env.production",
+    "id_rsa",
+    "id_ed25519",
+    "credentials.json",
+    "secrets.json",
+    "service-account.json",
 }
 
 REQUIRED_FILES = [
@@ -107,6 +134,9 @@ def scan() -> list[str]:
     files = _iter_repo_files(include_untracked=True)
     for path in files:
         rel = path.relative_to(ROOT).as_posix()
+        if rel == "scripts/audit_repo.py":
+            # The scanner necessarily contains its own detection patterns.
+            continue
         if path.name in FORBIDDEN_FILENAMES or path.suffix in {".pem", ".key"}:
             # The vendored font/site checks may include public licence text;
             # keys with these names are never expected in a source repo.
@@ -148,7 +178,9 @@ def scan() -> list[str]:
         sha, author, body = parts[0], parts[1], "\x00".join(parts[2:])
         if "claude" in author.lower() or "anthropic" in author.lower():
             problems.append(f"commit author looks automated: {sha[:10]} {author}")
-        if re.search(r"Co-Authored-By:\s*Claude|Generated with\[?Claude|noreply@anthropic", body, re.I):
+        if re.search(
+            r"Co-Authored-By:\s*Claude|Generated with\[?Claude|noreply@anthropic", body, re.I
+        ):
             problems.append(f"commit message has AI attribution: {sha[:10]}")
     # Keep output stable and unique.
     return sorted(set(problems))

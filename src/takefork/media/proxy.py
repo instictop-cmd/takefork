@@ -74,7 +74,7 @@ def _proxy_filter(details: MediaDetails, max_long_side: int) -> tuple[str | None
         target_w = out_w + (out_w % 2)
         target_h = out_h + (out_h % 2)
         return (
-            f"pad=ceil(iw/2)*2:ceil(ih/2)*2:0:0:color=black",
+            "pad=ceil(iw/2)*2:ceil(ih/2)*2:0:0:color=black",
             target_w,
             target_h,
         )
@@ -126,7 +126,9 @@ def make_review_proxy(
     try:
         destination.parent.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
-        raise RenderError(f"The review folder for '{destination.name}' could not be created.") from exc
+        raise RenderError(
+            f"The review folder for '{destination.name}' could not be created."
+        ) from exc
     if probe is not None and not isinstance(probe, ProbeResult):
         try:
             probe = ProbeResult.model_validate(probe)
@@ -193,7 +195,9 @@ def make_review_proxy(
         try:
             proxy_probe = probe_media(temp)
         except MediaError as exc:
-            raise RenderError(f"The review proxy for '{source.name}' could not be verified.") from exc
+            raise RenderError(
+                f"The review proxy for '{source.name}' could not be verified."
+            ) from exc
         if (
             proxy_probe.video_codec != "h264"
             or proxy_probe.audio_present

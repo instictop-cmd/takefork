@@ -14,8 +14,8 @@ import shlex
 import shutil
 import subprocess
 import tempfile
+from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Mapping, Sequence
 
 from .errors import (
     DependencyError,
@@ -82,7 +82,9 @@ def require_ffprobe() -> str:
     """Return the ffprobe path or raise :class:`DependencyError`."""
     path = find_ffprobe()
     if not path:
-        raise DependencyError("ffprobe is required. Install FFmpeg and make sure ffprobe is on PATH.")
+        raise DependencyError(
+            "ffprobe is required. Install FFmpeg and make sure ffprobe is on PATH."
+        )
     return path
 
 
@@ -251,7 +253,9 @@ def available_bytes(path: str | Path) -> int:
     try:
         usage = shutil.disk_usage(directory)
     except OSError as exc:
-        raise MediaError("Free disk space could not be determined for the output location.") from exc
+        raise MediaError(
+            "Free disk space could not be determined for the output location."
+        ) from exc
     return int(usage.free)
 
 
@@ -342,7 +346,9 @@ def atomic_write_bytes(path: str | Path, data: bytes, *, overwrite: bool = True)
     return dest
 
 
-def atomic_write_text(path: str | Path, text: str, *, encoding: str = "utf-8", overwrite: bool = True) -> Path:
+def atomic_write_text(
+    path: str | Path, text: str, *, encoding: str = "utf-8", overwrite: bool = True
+) -> Path:
     """Atomically write UTF-8 text (no trailing newline is added)."""
     return atomic_write_bytes(path, text.encode(encoding), overwrite=overwrite)
 
@@ -365,7 +371,7 @@ def publish_temp(tmp: Path, dest: Path, *, overwrite: bool = False) -> None:
     except OSError:
         # Filesystems without hard links: fall back to a checked rename.
         if dest.exists():
-            raise CollisionError(f"The file '{dest.name}' already exists.")
+            raise CollisionError(f"The file '{dest.name}' already exists.") from None
         os.replace(tmp, dest)
         return
     _safe_unlink(tmp)

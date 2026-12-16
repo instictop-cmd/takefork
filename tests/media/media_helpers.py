@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import Iterable, Sequence
 
 import cv2
 import numpy as np
@@ -15,7 +15,9 @@ FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 FFPROBE = shutil.which("ffprobe") or "ffprobe"
 
 
-def run_cmd(args: Sequence[str], *, input_bytes: bytes | None = None) -> subprocess.CompletedProcess[bytes]:
+def run_cmd(
+    args: Sequence[str], *, input_bytes: bytes | None = None
+) -> subprocess.CompletedProcess[bytes]:
     proc = subprocess.run(
         list(args),
         input=input_bytes,
@@ -26,7 +28,7 @@ def run_cmd(args: Sequence[str], *, input_bytes: bytes | None = None) -> subproc
     )
     if proc.returncode != 0:
         raise RuntimeError(
-            f"command failed ({proc.returncode}): {args[:4]}... {proc.stderr.decode('utf-8','replace')[-400:]}"
+            f"command failed ({proc.returncode}): {args[:4]}... {proc.stderr.decode('utf-8', 'replace')[-400:]}"
         )
     return proc
 
