@@ -1,0 +1,23 @@
+{
+  "name": "takefork-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Static public landing page for TakeFork (PRD section 05). Builds to dist/ with no runtime dependencies, secrets, or external requests.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "sync-assets": "node scripts/sync-assets.mjs",
+    "build": "node scripts/sync-assets.mjs && node scripts/build.mjs",
+    "icons": "node scripts/generate-icons.mjs",
+    "og": "node scripts/generate-og.mjs",
+    "preview": "node scripts/serve.mjs dist",
+    "verify": "node scripts/verify.mjs",
+    "measure": "node scripts/measure.mjs",
+    "test": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

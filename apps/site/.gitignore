@@ -1,0 +1,5 @@
+node_modules/
+.generated/
+tests/screenshots/
+tests/report/
+test-results/

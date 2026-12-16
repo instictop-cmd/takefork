@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="B / Worked — pending poster pending">
+  <rect width="1280" height="720" fill="#F1EEE6"/>
+  <rect x="24" y="24" width="1232" height="672" fill="none" stroke="#191A18" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="10 10"/>
+  <rect x="72" y="72" width="12" height="72" fill="#176247"/>
+  <text x="104" y="106" font-family="Helvetica, Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="3" fill="#191A18">B / Worked — pending</text>
+  <text x="104" y="146" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#55544C">Poster pending sync</text>
+  <text x="104" y="340" font-family="Georgia, serif" font-size="54" fill="#191A18">Real sample footage has not been copied yet.</text>
+  <text x="104" y="396" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#55544C">Run npm run sync-assets once examples/sample/posters/ exists.</text>
+  <text x="104" y="438" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#55544C">This placeholder is not sample footage and contains no scores.</text>
+</svg>

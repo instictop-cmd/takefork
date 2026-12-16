@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "origin": "sample_hand_labeled",
+  "duration_ms": 36000,
+  "attempts": [
+    {
+      "id": "a",
+      "start_ms": 0,
+      "end_ms": 14000,
+      "anchor_ms": 8000,
+      "outcome_ms": 10000,
+      "outcome": "error"
+    },
+    {
+      "id": "b",
+      "start_ms": 18000,
+      "end_ms": 32000,
+      "anchor_ms": 26000,
+      "outcome_ms": 28000,
+      "outcome": "success"
+    }
+  ],
+  "pair": {
+    "left": "a",
+    "right": "b",
+    "offset_ms": 2000
+  },
+  "outputs": [
+    {
+      "file": "demo.mp4",
+      "source": "b",
+      "range_ms": [
+        18000,
+        32000
+      ]
+    },
+    {
+      "file": "evidence/attempt-a.mp4",
+      "source": "a",
+      "range_ms": [
+        3000,
+        13000
+      ]
+    }
+  ]
+}
