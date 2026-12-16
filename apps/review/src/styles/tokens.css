@@ -1,0 +1,58 @@
+@font-face {
+  font-family: "InterVariable";
+  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Mono";
+  src: url("/fonts/dm-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Mono";
+  src: url("/fonts/dm-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bone: #f7f5ef;
+  --bone-2: #eeeae0;
+  --bone-3: #e5e0d3;
+  --paper: #fffefb;
+  --ink: #191a18;
+  --ink-2: #4b4a44;
+  --ink-3: #69675e;
+  --line: #dcd6c8;
+  --line-strong: #b9b19e;
+  --vermilion: #bd3626;
+  --vermilion-dark: #97271b;
+  --vermilion-tint: #f8e8e3;
+  --pine: #176247;
+  --pine-dark: #114a36;
+  --pine-tint: #e3efe8;
+  --amber: #8a5a12;
+  --amber-dark: #6e460c;
+  --amber-tint: #f7edd8;
+  --info: #2d4f73;
+  --info-dark: #234160;
+  --info-tint: #e8eef5;
+
+  --font-sans: "InterVariable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-card: 0 1px 0 rgba(25, 26, 24, 0.04);
+  --shadow-pop: 0 18px 50px rgba(25, 26, 24, 0.32);
+}
