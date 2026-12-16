@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en" data-phase="standby">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Marlow — Join the waitlist (staged sample)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='13' fill='%23191A18'/%3E%3Cpath d='M7 17.2c3-6 11-6 14 0' stroke='%23F7F5EF' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="slate" class="slate" aria-hidden="true">
+    <div class="slate__inner">
+      <svg class="slate__mark" viewBox="0 0 28 28" width="36" height="36" aria-hidden="true">
+        <circle cx="14" cy="14" r="13" fill="#F7F5EF"></circle>
+        <path d="M7 17.2c3-6 11-6 14 0" stroke="#191A18" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+      </svg>
+      <p class="slate__title">Staged sample</p>
+      <p class="slate__sub">Setting up the demo capture…</p>
+    </div>
+  </div>
+
+  <div class="app" id="app" data-state="email" data-attempt="1">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand__mark" viewBox="0 0 28 28" width="30" height="30" aria-hidden="true">
+          <circle cx="14" cy="14" r="13" fill="#191A18"></circle>
+          <path d="M7 17.2c3-6 11-6 14 0" stroke="#F7F5EF" stroke-width="2.4" fill="none" stroke-linecap="round"></path>
+        </svg>
+        <span class="brand__word">Marlow</span>
+      </div>
+      <div class="topbar__meta">
+        <span class="chip chip--sample"><span class="chip__dot" aria-hidden="true"></span>Staged sample</span>
+        <span class="topbar__note">Fictional product · nothing leaves this page</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="intro" aria-label="About Marlow">
+        <p class="eyebrow">Early access · Spring cohort</p>
+        <h1 class="intro__title">Plan less.<br>Finish more.</h1>
+        <p class="lede">Marlow is a calmer weekly planner for small studios. One page for the week, one place for the work that matters.</p>
+        <ul class="points">
+          <li>Weekly plan that fits on one screen</li>
+          <li>Shared notes for you and two teammates</li>
+          <li>No meetings, no dashboards, no noise</li>
+        </ul>
+        <p class="intro__foot">Invites roll out weekly to a small first group.</p>
+      </section>
+
+      <section class="card" id="card" aria-label="Waitlist">
+        <div class="steps" id="steps" aria-label="Progress">
+          <div class="step is-active" data-step="1">
+            <span class="step__bar"></span>
+            <span class="step__label">Email</span>
+          </div>
+          <div class="step" data-step="2">
+            <span class="step__bar"></span>
+            <span class="step__label">Joining</span>
+          </div>
+          <div class="step" data-step="3">
+            <span class="step__bar"></span>
+            <span class="step__label">Done</span>
+          </div>
+        </div>
+
+        <div class="stage" id="stage">
+          <div class="view view--form is-active" data-view="form">
+            <h2 class="card__title">Join the waitlist</h2>
+            <div class="card__lead">
+              <p class="card__sub" id="form-sub">Early access opens in March. Leave your email and we will send one note when your invite is ready.</p>
+              <p class="reset-note" id="reset-note" role="status" hidden>
+                <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                  <path d="M4.2 8.2A6.2 6.2 0 1 1 5 13.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                  <path d="M3.4 3.6v4.8h4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <span>Form reset — your email is cleared.</span>
+              </p>
+            </div>
+
+            <form id="waitlist-form" novalidate>
+              <label class="field__label" for="email">Email address</label>
+              <input
+                class="field__input"
+                id="email"
+                name="email"
+                type="email"
+                inputmode="email"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="you@studio.com"
+                aria-describedby="email-hint">
+              <p class="field__hint" id="email-hint">One email when your invite is ready. Unsubscribe anytime.</p>
+              <button class="btn btn--primary" id="join-btn" type="submit">
+                <span class="btn__label">Join the waitlist</span>
+                <svg class="btn__arrow" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                  <path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </button>
+            </form>
+            <p class="card__fine">No spam. No sharing. Just the one invite note.</p>
+          </div>
+
+          <div class="view view--progress" data-view="progress">
+            <h2 class="card__title">Joining the waitlist</h2>
+            <p class="card__sub">Saving your place in the early-access line.</p>
+            <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Joining the waitlist">
+              <div class="progress__head">
+                <span class="spinner" aria-hidden="true"></span>
+                <span class="progress__label">Joining the waitlist…</span>
+                <span class="progress__pct" id="progress-pct">0%</span>
+              </div>
+              <div class="progress__track"><div class="progress__fill" id="progress-fill"></div></div>
+              <p class="progress__sub">Checking availability for <strong id="progress-email">demo@example.test</strong></p>
+            </div>
+          </div>
+
+          <div class="view view--error" data-view="error">
+            <div class="result result--error">
+              <div class="result__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="34" height="34">
+                  <path d="M12 6.2v7.4" fill="none" stroke="#FFFDF9" stroke-width="2.8" stroke-linecap="round"></path>
+                  <circle cx="12" cy="17.4" r="1.7" fill="#FFFDF9"></circle>
+                </svg>
+              </div>
+              <p class="result__eyebrow">Not joined yet</p>
+              <h2 class="result__title" id="error-title">Couldn't join. Try again.</h2>
+              <p class="result__sub">The waitlist did not respond, so your email was not saved. Nothing was sent.</p>
+              <button class="btn btn--retry" id="retry-btn" type="button">
+                <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true">
+                  <path d="M4.2 8.2A6.2 6.2 0 1 1 5 13.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                  <path d="M3.4 3.6v4.8h4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+                <span>Try again</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="view view--success" data-view="success">
+            <div class="result result--success">
+              <div class="result__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="34" height="34">
+                  <path d="m6.4 12.6 3.8 3.8 7.6-8.4" fill="none" stroke="#FFFDF9" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <p class="result__eyebrow">You're in</p>
+              <h2 class="result__title" id="success-title">You're on the list.</h2>
+              <p class="result__sub">We will email <strong id="success-email">demo@example.test</strong> when your early-access invite is ready.</p>
+              <p class="result__foot">Invites roll out weekly, starting in March.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Staged sample for TakeFork</span>
+      <span class="footer__dot" aria-hidden="true">·</span>
+      <span>Fictional product and data</span>
+      <span class="footer__dot" aria-hidden="true">·</span>
+      <span>No network requests</span>
+    </footer>
+  </div>
+
+  <div id="cursor" class="cursor" aria-hidden="true">
+    <svg class="cursor__arrow" width="28" height="34" viewBox="0 0 28 34">
+      <path d="M4 2.5 4 25.5 10.6 19.6 15.2 30.2 19.2 28.4 14.6 18.1 23.2 17.6Z" fill="#191A18" stroke="#FFFDF9" stroke-width="2.2" stroke-linejoin="round"></path>
+    </svg>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

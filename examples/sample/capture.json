@@ -1,0 +1,659 @@
+{
+  "schema_version": 1,
+  "provenance": "original staged footage; no third-party footage or logos",
+  "source": "recording.mp4",
+  "source_sha256": "07c327c53bfbff9a5196d60cf0059129585d533ab879ba5681aee0d5a73f99ac",
+  "generated_at": "2026-12-16T08:49:59+00:00",
+  "captured_at": "2026-12-16T08:49:01.048Z",
+  "capture_date": "2026-12-16",
+  "probe": {
+    "container": "mp4",
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration_ms": 36000,
+    "duration_s": 36.0,
+    "width": 1280,
+    "height": 800,
+    "fps": 30.0,
+    "avg_frame_rate": "30/1",
+    "r_frame_rate": "30/1",
+    "r_frame_rate_value": 30.0,
+    "frame_count": 1080,
+    "video_codec": "h264",
+    "profile": "High",
+    "level": 40,
+    "pix_fmt": "yuv420p",
+    "audio_streams": 0,
+    "has_audio": false,
+    "size_bytes": 894797,
+    "bit_rate": 198843,
+    "faststart": true,
+    "top_level_boxes": [
+      "ftyp",
+      "moov",
+      "free",
+      "mdat"
+    ],
+    "moov_before_mdat": true,
+    "cfr": {
+      "ok": true,
+      "first_pts_ms": 0,
+      "last_pts_ms": 35967,
+      "frame_interval_ms": 33.3333,
+      "frame_interval_min_ms": 33.333,
+      "frame_interval_max_ms": 33.334,
+      "pts_samples": 1080
+    },
+    "sha256": "07c327c53bfbff9a5196d60cf0059129585d533ab879ba5681aee0d5a73f99ac"
+  },
+  "fixture": {
+    "duration_ms": 36000,
+    "width": 1280,
+    "height": 800,
+    "fps": 30,
+    "frame_count": 1080,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio_streams": 0,
+    "silent": true
+  },
+  "trim_alignment": {
+    "raw_video": "raw.webm (Playwright WebM capture; kept under tmp/, not redistributed or committed)",
+    "raw_container": "matroska,webm",
+    "raw_video_codec": "vp9",
+    "raw_width": 1280,
+    "raw_height": 800,
+    "raw_fps": 25.0,
+    "raw_duration_ms": 37480,
+    "raw_frame_count": 937,
+    "method": "Frame-content anchor: first raw frame whose center 160x120 region at (600,340) has mean luma YAVG >= 150 after the dark standby slate (all earlier frames YAVG <= 100; all later frames >= 150). That frame is timeline t=0 (stage begin).",
+    "crop_roi": {
+      "x": 600,
+      "y": 340,
+      "w": 160,
+      "h": 120
+    },
+    "anchor_frame_index": 19,
+    "t0_raw_pts_ms": 760,
+    "pre_anchor_frames": 19,
+    "pre_anchor_yavg_max": 62.1,
+    "post_anchor_yavg_min": 218.15,
+    "post_anchor_yavg_max": 228.86,
+    "anchor_neighbor_luma": [
+      {
+        "raw_frame": 17,
+        "pts_ms": 680,
+        "yavg": 62.1
+      },
+      {
+        "raw_frame": 18,
+        "pts_ms": 720,
+        "yavg": 62.1
+      },
+      {
+        "raw_frame": 19,
+        "pts_ms": 760,
+        "yavg": 224.26
+      },
+      {
+        "raw_frame": 20,
+        "pts_ms": 800,
+        "yavg": 224.25
+      },
+      {
+        "raw_frame": 21,
+        "pts_ms": 840,
+        "yavg": 224.24
+      }
+    ],
+    "trim_start_ms_in_raw": 760,
+    "remaining_raw_ms_after_anchor": 36720,
+    "trimmed_duration_ms": 36000,
+    "mapping_note": "Final video 0 ms is raw frame 19 (pts 760 ms). Page timeline events below were measured with performance.now() from stage begin and map to final video time within one raw frame (40 ms at 25 fps) before 30 fps resampling; frame_checks measures the on-screen result directly in the final MP4."
+  },
+  "actual_event_timings_ms": {
+    "stage_begin": 0.1,
+    "a_email_focus": 1480.3,
+    "a_input_mouse_down": 1481.7,
+    "a_typing_start": 1761.2,
+    "a_typing_end": 4367.3,
+    "a_join_mouse_down": 7964.0,
+    "a_join_clicked": 8043.5,
+    "a_progress_started": 8043.5,
+    "a_error_shown": 9105.5,
+    "a_error_fully_visible_estimate": 9285.5,
+    "reset_mouse_down": 13643.9,
+    "reset_clicked": 13721.6,
+    "reset_form_visible_estimate": 13901.6,
+    "reset_notice_hidden": 16922.8,
+    "b_email_focus": 18022.3,
+    "b_input_mouse_down": 18023.4,
+    "b_typing_start": 18321.6,
+    "b_typing_end": 21064.6,
+    "b_join_mouse_down": 25966.6,
+    "b_join_clicked": 26042.6,
+    "b_progress_started": 26042.6,
+    "b_success_shown": 27105.0,
+    "b_success_fully_visible_estimate": 27285.0,
+    "recorded_until": 36602.3
+  },
+  "events": [
+    {
+      "name": "stage_begin",
+      "timeline_ms": 0.1,
+      "detail": null
+    },
+    {
+      "name": "email_focus",
+      "timeline_ms": 1480.3,
+      "detail": {
+        "attempt": 1
+      }
+    },
+    {
+      "name": "a_input_mouse_down",
+      "timeline_ms": 1481.7,
+      "detail": {
+        "x": 943,
+        "y": 426
+      }
+    },
+    {
+      "name": "a_typing_start",
+      "timeline_ms": 1761.2,
+      "detail": {
+        "text": "demo@example.test"
+      }
+    },
+    {
+      "name": "a_typing_end",
+      "timeline_ms": 4367.3,
+      "detail": {
+        "chars": 17
+      }
+    },
+    {
+      "name": "email_blur",
+      "timeline_ms": 7963.1,
+      "detail": {
+        "attempt": 1
+      }
+    },
+    {
+      "name": "a_join_mouse_down",
+      "timeline_ms": 7964.0,
+      "detail": {
+        "x": 945,
+        "y": 546
+      }
+    },
+    {
+      "name": "join_clicked",
+      "timeline_ms": 8043.5,
+      "detail": {
+        "attempt": 1,
+        "email": "demo@example.test"
+      }
+    },
+    {
+      "name": "progress_started",
+      "timeline_ms": 8043.5,
+      "detail": {
+        "attempt": 1
+      }
+    },
+    {
+      "name": "error_shown",
+      "timeline_ms": 9105.5,
+      "detail": {
+        "attempt": 1
+      }
+    },
+    {
+      "name": "reset_mouse_down",
+      "timeline_ms": 13643.9,
+      "detail": {
+        "x": 820,
+        "y": 526
+      }
+    },
+    {
+      "name": "reset_clicked",
+      "timeline_ms": 13721.6,
+      "detail": {
+        "next_attempt": 2
+      }
+    },
+    {
+      "name": "reset_notice_hidden",
+      "timeline_ms": 16922.8,
+      "detail": null
+    },
+    {
+      "name": "email_focus",
+      "timeline_ms": 18022.3,
+      "detail": {
+        "attempt": 2
+      }
+    },
+    {
+      "name": "b_input_mouse_down",
+      "timeline_ms": 18023.4,
+      "detail": {
+        "x": 943,
+        "y": 426
+      }
+    },
+    {
+      "name": "b_typing_start",
+      "timeline_ms": 18321.6,
+      "detail": {
+        "text": "demo@example.test"
+      }
+    },
+    {
+      "name": "b_typing_end",
+      "timeline_ms": 21064.6,
+      "detail": {
+        "chars": 17
+      }
+    },
+    {
+      "name": "email_blur",
+      "timeline_ms": 25964.9,
+      "detail": {
+        "attempt": 2
+      }
+    },
+    {
+      "name": "b_join_mouse_down",
+      "timeline_ms": 25966.6,
+      "detail": {
+        "x": 944,
+        "y": 545
+      }
+    },
+    {
+      "name": "join_clicked",
+      "timeline_ms": 26042.6,
+      "detail": {
+        "attempt": 2,
+        "email": "demo@example.test"
+      }
+    },
+    {
+      "name": "progress_started",
+      "timeline_ms": 26042.6,
+      "detail": {
+        "attempt": 2
+      }
+    },
+    {
+      "name": "success_shown",
+      "timeline_ms": 27105.0,
+      "detail": {
+        "attempt": 2
+      }
+    },
+    {
+      "name": "timeline_end",
+      "timeline_ms": 36602.3,
+      "detail": {
+        "target_ms": 36000
+      }
+    }
+  ],
+  "frame_checks": {
+    "method": "OpenCV scan of decoded final frames inside the card region; vermilion pixels (R>120, R-G>55, R-B>65) mark the error panel and pine pixels (G>80, G-R>35, G-B>12) mark the success panel; a state is visible when at least 1200 pixels match for >= 3 consecutive frames.",
+    "card_roi": {
+      "x": 672,
+      "y": 150,
+      "w": 542,
+      "h": 528
+    },
+    "threshold_px": 1200,
+    "sustained_frames": 3,
+    "error": {
+      "onset_ms": 9233,
+      "last_visible_ms": 13767,
+      "onset_frame": 277,
+      "last_visible_frame": 413,
+      "peak_px": 9208,
+      "lead_before_10000_ms": 767,
+      "px_at_10000": 9179,
+      "max_px_before_8600ms": 0
+    },
+    "success": {
+      "onset_ms": 27233,
+      "last_visible_ms": 35967,
+      "onset_frame": 817,
+      "last_visible_frame": 1079,
+      "peak_px": 7235,
+      "lead_before_28000_ms": 767,
+      "px_at_28000": 6782,
+      "max_px_before_26800ms": 0
+    },
+    "samples_at_ms": {
+      "0": {
+        "error_px": 0,
+        "success_px": 0,
+        "error_visible": false,
+        "success_visible": false
+      },
+      "1000": {
+        "error_px": 0,
+        "success_px": 0,
+        "error_visible": false,
+        "success_visible": false
+      },
+      "8000": {
+        "error_px": 0,
+        "success_px": 0,
+        "error_visible": false,
+        "success_visible": false
+      },
+      "9000": {
+        "error_px": 0,
+        "success_px": 0,
+        "error_visible": false,
+        "success_visible": false
+      },
+      "10000": {
+        "error_px": 9179,
+        "success_px": 0,
+        "error_visible": true,
+        "success_visible": false
+      },
+      "11000": {
+        "error_px": 9195,
+        "success_px": 0,
+        "error_visible": true,
+        "success_visible": false
+      },
+      "13000": {
+        "error_px": 9199,
+        "success_px": 0,
+        "error_visible": true,
+        "success_visible": false
+      },
+      "14000": {
+        "error_px": 0,
+        "success_px": 0,
+        "error_visible": false,
+        "success_visible": false
+      },
+      "26000": {
+        "error_px": 0,
+        "success_px": 0,
+        "error_visible": false,
+        "success_visible": false
+      },
+      "27000": {
+        "error_px": 0,
+        "success_px": 0,
+        "error_visible": false,
+        "success_visible": false
+      },
+      "28000": {
+        "error_px": 0,
+        "success_px": 6782,
+        "error_visible": false,
+        "success_visible": true
+      },
+      "29000": {
+        "error_px": 0,
+        "success_px": 6788,
+        "error_visible": false,
+        "success_visible": true
+      },
+      "35000": {
+        "error_px": 0,
+        "success_px": 6677,
+        "error_visible": false,
+        "success_visible": true
+      }
+    },
+    "checks": {
+      "error_visible_at_10000": true,
+      "error_not_visible_at_9000": true,
+      "error_visible_at_11000": true,
+      "error_visible_at_13000": true,
+      "error_gone_at_14000": true,
+      "error_onset_before_10000": true,
+      "error_onset_after_9000": true,
+      "error_gone_before_14000": true,
+      "success_visible_at_28000": true,
+      "success_not_visible_at_27000": true,
+      "success_visible_at_29000": true,
+      "success_visible_at_35000": true,
+      "success_onset_before_28000": true,
+      "success_onset_after_27000": true,
+      "success_stays_until_end": true,
+      "ripples_below_threshold": true
+    }
+  },
+  "posters": [
+    {
+      "file": "posters/capture-initial.jpg",
+      "label": "initial waitlist form",
+      "source_frame": 30,
+      "pts_ms": 1000,
+      "width": 1280,
+      "height": 800,
+      "codec": "mjpeg",
+      "size_bytes": 106672,
+      "sha256": "c678755b2463a4f6f82f2a5b782f9d2a19480e7c7a9ee7e149674c0859d05179"
+    },
+    {
+      "file": "posters/capture-a-failed.jpg",
+      "label": "attempt A error: Couldn't join. Try again.",
+      "source_frame": 300,
+      "pts_ms": 10000,
+      "width": 1280,
+      "height": 800,
+      "codec": "mjpeg",
+      "size_bytes": 100798,
+      "sha256": "d42e4ad7cd9484c28e38adc522c062462b5d8045e02bfa7d87a833de03535d20"
+    },
+    {
+      "file": "posters/capture-b-worked.jpg",
+      "label": "attempt B success: You're on the list.",
+      "source_frame": 840,
+      "pts_ms": 28000,
+      "width": 1280,
+      "height": 800,
+      "codec": "mjpeg",
+      "size_bytes": 96288,
+      "sha256": "f82bd3f2d12f71a1196ae9d0dc905efbf71d257d66b11bdb2ac6d0c6f9d2ed07"
+    }
+  ],
+  "timeline_design_ms": {
+    "horizontal": {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "fps": 30,
+      "durationMs": 36000
+    },
+    "aMoveToInput": [
+      320,
+      1420
+    ],
+    "aInputDown": 1460,
+    "aInputUp": 1545,
+    "aTypeStart": 1760,
+    "aTypeEndTarget": 4400,
+    "aDrift": [
+      4520,
+      5380
+    ],
+    "aMoveToJoin": [
+      6680,
+      7520
+    ],
+    "aJoinSettle": [
+      7520,
+      7940
+    ],
+    "aJoinDown": 7960,
+    "aJoinUp": 8040,
+    "aMoveAway": [
+      8260,
+      8880
+    ],
+    "aResetMove": [
+      12520,
+      13320
+    ],
+    "aResetSettle": [
+      13320,
+      13620
+    ],
+    "aResetDown": 13640,
+    "aResetUp": 13720,
+    "resetHoldDrift": [
+      13860,
+      14880
+    ],
+    "resetIdleJitter": [
+      [
+        15720,
+        15790,
+        -7,
+        4
+      ],
+      [
+        16340,
+        16410,
+        7,
+        -3
+      ]
+    ],
+    "bMoveToInput": [
+      17140,
+      17970
+    ],
+    "bInputDown": 18020,
+    "bInputUp": 18105,
+    "bTypeStart": 18320,
+    "bTypeEndTarget": 21100,
+    "bDrift": [
+      21200,
+      22080
+    ],
+    "bMoveToJoin": [
+      22960,
+      24360
+    ],
+    "bHoverSettle": [
+      24360,
+      25200
+    ],
+    "bHoverJitter": [
+      25200,
+      25560,
+      -9,
+      5
+    ],
+    "bJoinDown": 25960,
+    "bJoinUp": 26040,
+    "bMoveAway": [
+      26260,
+      26920
+    ],
+    "successDrift1": [
+      29220,
+      30120,
+      -96,
+      -2
+    ],
+    "successDrift2": [
+      30320,
+      31060,
+      78,
+      -4
+    ],
+    "tailMove1": [
+      31940,
+      33240,
+      250,
+      646,
+      -55
+    ],
+    "tailMove2": [
+      33420,
+      34460,
+      132,
+      176,
+      110
+    ],
+    "tailMove3": [
+      34620,
+      35300,
+      214,
+      700,
+      -40
+    ],
+    "recordUntilMs": 36600
+  },
+  "style_notes": {
+    "view_fade_ms": 180,
+    "cursor": "Page-rendered arrow overlay follows real CDP mouse events (mousemove/mousedown/mouseup) and adds a click ripple; headless browser video does not composite the OS pointer."
+  },
+  "capture_environment": {
+    "capture_url": "http://127.0.0.1:<ephemeral>/index.html?capture=1 (script-served static files)",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "server_requests": [
+      {
+        "method": "GET",
+        "url": "/index.html?capture=1"
+      },
+      {
+        "method": "GET",
+        "url": "/styles.css"
+      },
+      {
+        "method": "GET",
+        "url": "/app.js"
+      }
+    ],
+    "external_requests": [],
+    "page_errors": [],
+    "console_errors": [],
+    "reduced_motion": "no-preference",
+    "network_used": false
+  },
+  "tools": {
+    "capture": {
+      "node": "v26.13.1",
+      "playwright_core": "1.65.1",
+      "browser_channel": "chrome",
+      "browser_version": "158.0.8127.109",
+      "platform": "darwin",
+      "os_release": "25.4.0",
+      "arch": "arm64"
+    },
+    "ffmpeg": "9.1",
+    "ffprobe": "9.1",
+    "ffmpeg_encode": {
+      "encoder": "libx264",
+      "preset": "slow",
+      "crf": 19,
+      "profile": "high",
+      "level": "4.0",
+      "filter": "fps=30,format=yuv420p"
+    },
+    "python": "3.12.13",
+    "opencv": "4.14.0",
+    "numpy": "2.5.5"
+  },
+  "notes": [
+    "Original staged footage recorded from examples/mock-waitlist in real Chrome via playwright-core.",
+    "The waitlist is a fictional product (Marlow); demo@example.test is a placeholder address and no network request is made by the page.",
+    "Hand-labeled fixture scores live in fixture_observations.json and are not model output.",
+    "Raw WebM capture is intentionally kept out of the repository; re-run capture.cjs + encode_recording.py to reproduce."
+  ]
+}
