@@ -1,0 +1,13 @@
+TakeFork
+Copyright 2026 TakeFork contributors
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+This product includes third-party software and assets. See
+THIRD_PARTY_NOTICES.md for the dependency, font and asset inventory and their
+respective licenses.
+
+TakeFork is an independent project and is not affiliated with or endorsed by
+Google LLC. Gemini is a trademark of Google LLC. FFmpeg is an external
+prerequisite installed by the user and is not bundled by this repository; its
+license depends on how it was built and distributed.
